@@ -1,0 +1,31 @@
+
+    .body {
+      padding: 0 24px 8px;
+    }
+
+    .field {
+      margin: 14px 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #ccd2dc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 14px 24px;
+      border-top: 1px solid #e3e7ee;
+    }

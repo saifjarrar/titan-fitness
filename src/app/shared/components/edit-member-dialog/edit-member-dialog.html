@@ -1,0 +1,94 @@
+    <h2 mat-dialog-title>
+      Edit Profile
+    </h2>
+
+    <div class="body">
+
+      <div class="field">
+        <label>Name *</label>
+
+        <input
+          class="input"
+          [ngModel]="name()"
+          (ngModelChange)="name.set($event)"
+        >
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+
+        <input
+          class="input"
+          type="email"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+        >
+      </div>
+
+      <div class="field">
+        <label>Phone</label>
+
+        <input
+          class="input"
+          [ngModel]="phone()"
+          (ngModelChange)="phone.set($event)"
+        >
+      </div>
+
+      <div class="field">
+        <label>Address</label>
+
+        <input
+          class="input"
+          [ngModel]="address()"
+          (ngModelChange)="address.set($event)"
+        >
+      </div>
+
+      <div class="field">
+        <label>Branch</label>
+
+        <select
+          class="input"
+          [ngModel]="branch()"
+          (ngModelChange)="branch.set($event)"
+        >
+          <option value="Downtown Branch">Downtown Branch</option>
+          <option value="Uptown Branch">Uptown Branch</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Status</label>
+
+        <select
+          class="input"
+          [ngModel]="status()"
+          (ngModelChange)="status.set($event)"
+        >
+          <option value="Active">Active</option>
+          <option value="Frozen">Frozen</option>
+          <option value="Expired">Expired</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="actions">
+
+      <button
+        class="btn"
+        (click)="ref.close()"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="btn primary"
+        [disabled]="!name()"
+        (click)="save()"
+      >
+        Save Changes
+      </button>
+
+    </div>
