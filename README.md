@@ -4,10 +4,7 @@ Frontend-only Titan Fitness Staff Portal built with Angular 20 standalone compon
 
 ## Data
 
-There is **no backend** in this project.
-All starter data is stored as JSON files in:
-
-`src/assets/data/`
+There is **no backend** in this project. All starter data is stored as JSON files in `src/assets/data/`:
 
 - `members.json`
 - `classes.json`
@@ -15,7 +12,7 @@ All starter data is stored as JSON files in:
 - `plans.json`
 - `checkins.json`
 
-Angular services load the JSON data into Signals and handle filtering, paging, create and update operations in browser memory.
+Feature services load the JSON data into Signals and handle filtering, paging, create, and update operations in browser memory.
 
 > Changes made while the app is running are temporary and reset when the page is refreshed. The JSON files are the initial data source.
 
@@ -26,60 +23,112 @@ npm install
 npm start
 ```
 
-Then open:
-
-`http://localhost:4200`
+Then open `http://localhost:4200`.
 
 ## Main Angular concepts used
 
 - Standalone components
 - Signals: `signal`, `computed`, `effect`
-- Lazy-loaded routes
+- Lazy-loaded feature routes and standalone components
 - Route parameters and query/filter state
 - `@if` / `@for`
 - Property and event binding
 - `input()` / `output()`
-- Injectable services + RxJS `of()` / `subscribe()` for the frontend mock data flow
-- Custom directives
-- Built-in and custom pipes
-- Reusable components
+- Injectable feature services + RxJS `of()` / `subscribe()` for the frontend mock data flow
+- Custom directives and pipes
+- Reusable shared components
 - Angular Material `MatDialog`
 
 No Node API, REST backend, database server, or HTTP interceptor is required.
-## Frontend architecture
 
-The application follows a feature-first Angular structure. Each feature owns its routes, screens, and domain services; cross-feature UI building blocks live in shared.
+## Feature-first architecture
+
+Every business area is self-contained under `src/app/features/<feature>/`. The structure follows the same component/service/model split used in the restaurant frontend:
 
 ```text
 src/app/
-  core/                 # app-wide infrastructure and singleton services
+  core/
+    models/
+      api-list.model.ts
   features/
-    dashboard/          # dashboard and check-in workflows
-    members/             # member directory, profile, freeze workflow
-    classes/             # schedule, class details, booking workflows
-    trainers/            # trainer directory and profiles
-    plans/               # membership plans and details
+    dashboard/
+      components/
+        dashboard/
+          dashboard.ts
+          dashboard.html
+          dashboard.css
+      models/
+        check-in.model.ts
+      services/
+        checkin.service.ts
+      dashboard.routes.ts
+    members/
+      components/
+        members/
+        member-profile/
+        freeze-membership/
+      models/
+        member.model.ts
+      services/
+        member.service.ts
+      members.routes.ts
+    classes/
+      components/
+        classes/
+        class-details/
+        book-session/
+        book-session-member/
+      models/
+        fitness-class.model.ts
+      services/
+        class.service.ts
+      classes.routes.ts
+    trainers/
+      components/
+        trainers/
+        trainer-details/
+      models/
+        trainer.model.ts
+      services/
+        trainer.service.ts
+      trainers.routes.ts
+    plans/
+      components/
+        plans/
+        plan-details/
+      models/
+        plan.model.ts
+      services/
+        plan.service.ts
+      plans.routes.ts
   shared/
-    components/          # reusable dialogs, badges, pagination
+    components/
     directives/
     pipes/
     services/
-  models/                # shared domain contracts
-  app.ts                 # root shell component
-  app.html               # root shell template
-  app.css                # root shell styles
+  app.ts
+  app.html
+  app.css
+  app.routes.ts
 ```
 
-### Component file convention
+### Component convention
 
-Components use separate files rather than inline templates:
+Each component lives in its own folder and keeps its TypeScript, template, and styles together:
 
-- `<component>.ts` — component state, inputs/outputs, and behavior.
-- `<component>.html` — Angular template.
-- `<component>.css` — component-scoped styles.
+- `<component>/<component>.ts` — component state, inputs/outputs, and behavior.
+- `<component>/<component>.html` — Angular template.
+- `<component>/<component>.css` — component-scoped styles.
 
-Global design tokens and application-wide layout rules remain in `src/styles.css`. Feature services and JSON seed data remain frontend-only; runtime changes are still in-memory unless persisted by a backend.
+### Routing and lazy loading
 
-### Refactor workflow
+The root `app.routes.ts` lazy-loads each feature's route file with `loadChildren`. The feature route file lazy-loads its standalone screens with `loadComponent`, so screens are loaded only when their route is visited.
 
-Work is being performed on `refactor/feature-based-structure`. The original history is preserved on `backup/pre-feature-refactor-2026-11-30`.
+### Shared vs. feature-owned code
+
+- `features/<feature>/services` and `features/<feature>/models` contain domain-specific logic and contracts.
+- `core/models` contains generic application-wide contracts such as `ApiList<T>`.
+- `shared` contains reusable UI, directives, pipes, and cross-feature utilities.
+- `src/styles.css` remains the home for global design tokens and application-wide layout rules.
+
+Feature data remains frontend-only and in-memory until a backend/persistence layer is introduced.
