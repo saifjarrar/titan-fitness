@@ -1,9 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { StatusBadge } from '../../shared/components/status-badge/status-badge';
-import { CheckInService } from './checkin.service';
-import { ClassService } from '../classes/class.service';
+import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
+import { CheckInService } from '../../services/checkin.service';
+import { ClassService } from '../../../classes/services/class.service';
 
 @Component({
   standalone:true,selector:'app-dashboard',imports:[RouterLink,DatePipe,DecimalPipe,StatusBadge],
