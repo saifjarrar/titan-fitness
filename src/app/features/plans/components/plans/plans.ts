@@ -1,8 +1,8 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
-import { PlanService } from './plan.service';
-import { Paginator } from '../../shared/components/paginator/paginator';
+import { PlanService } from '../../services/plan.service';
+import { Paginator } from '../../../../shared/components/paginator/paginator';
 
 @Component({
  standalone:true,selector:'app-plans',imports:[RouterLink,CurrencyPipe,Paginator],

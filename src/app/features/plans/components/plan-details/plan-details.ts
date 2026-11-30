@@ -2,8 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PlanService } from './plan.service';
-import { ToastService } from '../../shared/services/toast.service';
+import { PlanService } from '../../services/plan.service';
+import { ToastService } from '../../../../shared/services/toast.service';
 
 @Component({
  standalone:true,selector:'app-plan-details',imports:[FormsModule,RouterLink,CurrencyPipe],
