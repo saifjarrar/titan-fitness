@@ -1,7 +1,7 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TrainerService } from './trainer.service';
-import { Paginator } from '../../shared/components/paginator/paginator';
+import { TrainerService } from '../../services/trainer.service';
+import { Paginator } from '../../../../shared/components/paginator/paginator';
 
 @Component({
  standalone:true,selector:'app-trainers',imports:[RouterLink,Paginator],

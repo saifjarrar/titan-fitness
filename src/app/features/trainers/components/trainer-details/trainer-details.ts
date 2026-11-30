@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { TrainerService } from './trainer.service';
-import { ToastService } from '../../shared/services/toast.service';
+import { TrainerService } from '../../services/trainer.service';
+import { ToastService } from '../../../../shared/services/toast.service';
 
 @Component({
  standalone:true,selector:'app-trainer-details',imports:[FormsModule,RouterLink],
