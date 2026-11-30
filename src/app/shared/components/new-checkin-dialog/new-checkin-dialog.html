@@ -1,0 +1,93 @@
+
+    <h2 mat-dialog-title>
+      New Check-in
+    </h2>
+
+    <div class="body">
+
+      <div class="field">
+
+        <label>Member *</label>
+
+        <input
+          appAutofocus
+          class="input"
+          placeholder="Search member..."
+          [ngModel]="memberName()"
+          (ngModelChange)="memberName.set($event)"
+        >
+
+      </div>
+
+      <div class="field">
+
+        <label>Date *</label>
+
+        <input
+          class="input"
+          type="date"
+          [ngModel]="date()"
+          (ngModelChange)="date.set($event)"
+        >
+
+      </div>
+
+      <div class="field">
+
+        <label>Time *</label>
+
+        <input
+          class="input"
+          type="time"
+          step="300"
+          [ngModel]="time()"
+          (ngModelChange)="time.set($event)"
+        >
+
+      </div>
+
+      <div class="field">
+
+        <label>Branch</label>
+
+        <input
+          class="input"
+          value="Downtown Branch"
+          readonly
+        >
+
+      </div>
+
+      <div class="field">
+
+        <label>Notes</label>
+
+        <textarea
+          class="textarea"
+          [ngModel]="notes()"
+          (ngModelChange)="notes.set($event)"
+          maxlength="500"
+        ></textarea>
+
+      </div>
+
+    </div>
+
+    <div class="actions">
+
+      <button
+        class="btn"
+        (click)="ref.close()"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="btn primary"
+        [disabled]="!memberName() || !date() || !time()"
+        (click)="save()"
+      >
+        Save Check-in
+      </button>
+
+    </div>
