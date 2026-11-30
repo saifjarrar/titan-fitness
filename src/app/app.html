@@ -1,0 +1,32 @@
+  <div class="shell">
+    @if (menuOpen()) { <div class="backdrop" (click)="menuOpen.set(false)"></div> }
+    <aside class="sidebar" [class.open]="menuOpen()">
+      <a routerLink="/dashboard" class="brand" (click)="menuOpen.set(false)" aria-label="Titan Fitness dashboard"><div class="brand-mark">✦</div><div><b>Titan Fitness</b><small>STAFF PORTAL</small></div></a>
+      <button type="button" class="checkin-btn" aria-label="New check-in" (click)="openCheckin()"><span>＋</span> <span class="label">New Check-in</span></button>
+      <nav aria-label="Main navigation" (click)="menuOpen.set(false)">
+        <a routerLink="/dashboard" routerLinkActive="selected">▦ <span>Dashboard</span></a>
+        <a routerLink="/members" routerLinkActive="selected">♙ <span>Members</span></a>
+        <a routerLink="/classes" routerLinkActive="selected">⚒ <span>Classes</span></a>
+        <a routerLink="/trainers" routerLinkActive="selected">♟ <span>Trainers</span></a>
+        <a routerLink="/plans" routerLinkActive="selected">▤ <span>Plans</span></a>
+      </nav>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="menu-btn" aria-label="Toggle menu" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())"><span></span><span></span><span></span></button>
+        <div class="branch">Downtown Branch</div>
+       <input
+  class="global-search"
+  placeholder="Search members, classes..."
+  aria-label="Global search"
+  [(ngModel)]="searchText"
+  (ngModelChange)="onSearchInput($event)"
+>
+        <div class="top-icons" aria-hidden="true">♧　□　●</div>
+      </header>
+      <router-outlet />
+    </main>
+  </div>
+  <div class="toast-region" aria-live="polite">
+    @if (toast.message()) { <div class="toast">{{ toast.message() }}</div> }
+  </div>
