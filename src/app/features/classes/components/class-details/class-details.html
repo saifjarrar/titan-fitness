@@ -1,0 +1,135 @@
+    <div class="page">
+      <div class="page-header">
+        <div>
+          <a class="link" routerLink="/classes">← Back to Schedule</a>
+
+          <h1 class="page-title">
+            {{ isNew() ? 'Add New Class' : isView() ? 'Class Details' : 'Edit Class' }}
+          </h1>
+        </div>
+      </div>
+
+      <section class="card section-card">
+        <div class="form-grid">
+
+          <div class="field">
+            <label>Class Name *</label>
+            <input
+              class="input"
+              [ngModel]="name()"
+              (ngModelChange)="name.set($event)"
+              [readonly]="isView()"
+            >
+          </div>
+
+          <div class="field">
+            <label>Branch *</label>
+            <select
+              class="select"
+              [ngModel]="branch()"
+              (ngModelChange)="branch.set($event)"
+              [disabled]="isView()"
+            >
+              <option>Downtown Branch</option>
+              <option>Uptown Branch</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Trainer / Instructor</label>
+            <input
+              class="input"
+              [ngModel]="trainer()"
+              (ngModelChange)="trainer.set($event)"
+              [readonly]="isView()"
+            >
+          </div>
+
+          <div class="field">
+            <label>Studio / Room</label>
+            <input
+              class="input"
+              [ngModel]="studio()"
+              (ngModelChange)="studio.set($event)"
+              [readonly]="isView()"
+            >
+          </div>
+
+          <div class="field">
+            <label>Date *</label>
+            <input
+              class="input"
+              type="date"
+              [ngModel]="date()"
+              (ngModelChange)="date.set($event)"
+              [disabled]="isView()"
+            >
+          </div>
+
+          <div class="field">
+            <label>Start Time *</label>
+            <input
+              class="input"
+              type="time"
+              [ngModel]="startTime()"
+              (ngModelChange)="startTime.set($event)"
+              [disabled]="isView()"
+            >
+          </div>
+
+          <div class="field">
+            <label>Capacity Limit</label>
+            <input
+              class="input"
+              type="number"
+              [ngModel]="capacity()"
+              (ngModelChange)="capacity.set(+$event)"
+              [readonly]="isView()"
+            >
+          </div>
+
+          <div class="field">
+            <label>Duration</label>
+            <select
+              class="select"
+              [ngModel]="duration()"
+              (ngModelChange)="duration.set(+$event)"
+              [disabled]="isView()"
+            >
+              <option [ngValue]="30">30 min</option>
+              <option [ngValue]="45">45 min</option>
+              <option [ngValue]="60">60 min</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label>Description</label>
+            <textarea
+              class="textarea"
+              [ngModel]="description()"
+              (ngModelChange)="description.set($event)"
+              [readonly]="isView()"
+            ></textarea>
+          </div>
+
+        </div>
+
+        <div class="actions" style="margin-top:20px">
+
+          <a class="btn" routerLink="/classes">
+            Cancel
+          </a>
+
+          @if(!isView()) {
+            <button
+              class="btn primary"
+              [disabled]="!name() || !date() || !startTime()"
+              (click)="save()"
+            >
+              ▣ {{ isNew() ? 'Schedule Class' : 'Save Changes' }}
+            </button>
+          }
+
+        </div>
+      </section>
+    </div>
