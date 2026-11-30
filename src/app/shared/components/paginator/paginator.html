@@ -1,0 +1,1 @@
+<div class="pagination">@for(p of pages();track p){<button class="page-btn" [class.current]="p===page()" (click)="pageChange.emit(p)">{{p}}</button>}</div>
