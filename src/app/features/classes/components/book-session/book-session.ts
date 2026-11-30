@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ClassService } from './class.service';
+import { ClassService } from '../../services/class.service';
 @Component({standalone:true,imports:[RouterLink],templateUrl: './book-session.html',
   styleUrl: './book-session.css'})
 export class BookSession {

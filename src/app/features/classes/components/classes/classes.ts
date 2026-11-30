@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ClassService } from './class.service';
-import { StatusBadge } from '../../shared/components/status-badge/status-badge';
+import { ClassService } from '../../services/class.service';
+import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 
 @Component({
  standalone:true,selector:'app-classes',imports:[RouterLink,StatusBadge],

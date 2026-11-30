@@ -1,9 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { ClassService } from './class.service';
-import { ToastService } from '../../shared/services/toast.service';
-import { FitnessClass } from '../../models/models';
+import { ClassService } from '../../services/class.service';
+import { ToastService } from '../../../../shared/services/toast.service';
+import { FitnessClass } from '../../models/fitness-class.model';
 
 @Component({
   standalone: true,
