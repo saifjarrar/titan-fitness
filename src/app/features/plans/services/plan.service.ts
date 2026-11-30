@@ -1,7 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import { of } from 'rxjs';
-import { Plan, ApiList } from '../../models/models';
-import plansData from '../../../assets/data/plans.json';
+import { Plan } from '../models/plan.model';
+import { ApiList } from '../../../core/models/api-list.model';
+import plansData from '../../../../assets/data/plans.json';
 
 @Injectable({ providedIn: 'root' })
 export class PlanService {
@@ -22,7 +23,10 @@ export class PlanService {
       (!this.status() || (this.status() === 'Published' ? plan.isPublished : !plan.isPublished))
     );
     const start = (this.page() - 1) * this.pageSize();
-    return of<ApiList<Plan>>({ items: filtered.slice(start, start + this.pageSize()), total: filtered.length });
+    return of<ApiList<Plan>>({
+      items: filtered.slice(start, start + this.pageSize()),
+      total: filtered.length
+    });
   }
 
   get(id: string) {
@@ -31,10 +35,15 @@ export class PlanService {
 
   create(p: Partial<Plan>) {
     const newPlan: Plan = {
-      id: `p${Date.now()}`, name: p.name ?? '', price: p.price ?? 0,
-      durationMonths: p.durationMonths ?? 1, isPublished: p.isPublished ?? false,
-      maxFreezeDays: p.maxFreezeDays ?? 0, maxFreezes: p.maxFreezes ?? 0,
-      guestPassQuota: p.guestPassQuota ?? 0, accessScope: p.accessScope ?? 'All Branches'
+      id: `p${Date.now()}`,
+      name: p.name ?? '',
+      price: p.price ?? 0,
+      durationMonths: p.durationMonths ?? 1,
+      isPublished: p.isPublished ?? false,
+      maxFreezeDays: p.maxFreezeDays ?? 0,
+      maxFreezes: p.maxFreezes ?? 0,
+      guestPassQuota: p.guestPassQuota ?? 0,
+      accessScope: p.accessScope ?? 'All Branches'
     };
     this.data.update(items => [...items, newPlan]);
     return of(newPlan);
