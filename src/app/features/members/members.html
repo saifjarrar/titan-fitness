@@ -1,0 +1,154 @@
+    <div class="page">
+
+      <div class="page-header">
+
+        <div>
+          <h1 class="page-title">
+            Member Directory
+          </h1>
+
+          <p class="page-subtitle">
+            Manage and view all registered members.
+          </p>
+        </div>
+
+        <div class="actions">
+
+          <button
+            class="btn"
+            (click)="filterOpen.set(true)"
+          >
+            ⚑ Filter
+          </button>
+
+          <button
+            class="btn primary"
+            (click)="add()"
+          >
+            ＋ Add Member
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <div class="toolbar">
+
+        <input 
+  class="input" 
+  style="max-width:360px" 
+  placeholder="Search members..." 
+  aria-label="Search members" 
+  [value]="service.search()" 
+  (input)="onSearch($any($event.target).value)"
+>
+
+      </div>
+
+
+      <section class="card table-wrap">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Member Name</th>
+              <th>ID</th>
+              <th>Status</th>
+              <th>Branch</th>
+              <th>Last Visit</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for(m of members(); track m.id) {
+
+              <tr>
+
+                <td>
+                  <a
+                    class="link"
+                    [routerLink]="['/members',m.id]"
+                    [innerHTML]="m.name | highlight:service.search()"
+                  ></a>
+                </td>
+
+                <td>
+                  {{m.id}}
+                </td>
+
+                <td>
+                  <app-status-badge
+                    [status]="m.status"
+                  />
+                </td>
+
+                <td>
+                  {{m.branch}}
+                </td>
+
+                <td>
+                  {{ checkins.lastVisit(m.name) }}
+                </td>
+
+                <td>
+
+                  <a
+                    class="link"
+                    [routerLink]="['/members',m.id]"
+                  >
+                    View
+                  </a>
+
+                 　
+
+                  @if(m.status === 'Active') {
+
+                    <a
+                      class="link"
+                      [routerLink]="['/members',m.id,'freeze']"
+                    >
+                      Freeze
+                    </a>
+
+                  }
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+
+        @if(!members().length) {
+
+          <div class="empty">
+            No members found.
+          </div>
+
+        }
+
+
+        <app-paginator
+          [total]="total()"
+          [page]="page()"
+          (pageChange)="changePage($event)"
+        />
+
+      </section>
+
+
+      <app-filter-dialog
+        [open]="filterOpen()"
+        (close)="filterOpen.set(false)"
+        (filtersApplied)="applyFilters($event)"
+      />
+
+    </div>
