@@ -1,0 +1,11 @@
+ <div class="page"><a class="link" routerLink="/plans">← Back to Plans</a><h1 class="page-title" style="margin-top:8px">{{isNew()?'Add Plan':isView()?'Plan Details':'Edit Plan'}}</h1>
+ <section class="card section-card"><div class="form-grid">
+ <div class="field"><label>Plan Name *</label><input class="input" [ngModel]="name()" (ngModelChange)="name.set($event)" [readonly]="isView()"></div>
+ <div class="field"><label>Price *</label><input class="input" type="number" [ngModel]="price()" (ngModelChange)="price.set(+$event)" [readonly]="isView()"></div>
+ <div class="field"><label>Duration (Months)</label><input class="input" type="number" [ngModel]="duration()" (ngModelChange)="duration.set(+$event)" [readonly]="isView()"></div>
+ <div class="field"><label>Access Scope</label><select class="select" [ngModel]="access()" (ngModelChange)="access.set($event)" [disabled]="isView()"><option>All Branches</option><option>Downtown Only</option></select></div>
+ <div class="field"><label>Max Freeze Days</label><input class="input" type="number" [ngModel]="maxFreezeDays()" (ngModelChange)="maxFreezeDays.set(+$event)" [readonly]="isView()"></div>
+ <div class="field"><label>Max Freezes</label><input class="input" type="number" [ngModel]="maxFreezes()" (ngModelChange)="maxFreezes.set(+$event)" [readonly]="isView()"></div>
+ <div class="field"><label>Guest Pass Quota</label><input class="input" type="number" [ngModel]="guestPassQuota()" (ngModelChange)="guestPassQuota.set(+$event)" [readonly]="isView()"></div>
+ <div class="field"><label>Published</label><select class="select" [ngModel]="published()" (ngModelChange)="published.set($event)" [disabled]="isView()"><option [ngValue]="true">Yes</option><option [ngValue]="false">No</option></select></div>
+ </div><div class="actions" style="margin-top:20px"><a class="btn" routerLink="/plans">Cancel</a>@if(!isView()){<button class="btn primary" [disabled]="!name()||price()<=0" (click)="save()">Save Plan</button>}</div></section></div>
