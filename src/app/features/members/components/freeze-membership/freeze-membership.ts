@@ -3,8 +3,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 
-import { MemberService } from './member.service';
-import { ToastService } from '../../shared/services/toast.service';
+import { MemberService } from '../../services/member.service';
+import { ToastService } from '../../../../shared/services/toast.service';
 
 @Component({
   standalone: true,

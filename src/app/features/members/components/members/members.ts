@@ -2,13 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
-import { MemberService } from './member.service';
-import { StatusBadge } from '../../shared/components/status-badge/status-badge';
-import { Paginator } from '../../shared/components/paginator/paginator';
-import { FilterDialog } from '../../shared/components/filter-dialog/filter-dialog';
-import { HighlightPipe } from '../../shared/pipes/highlight.pipe';
-import { CheckInService } from '../dashboard/checkin.service';
-import { AddMemberDialog } from '../../shared/components/add-member-dialog/add-member-dialog';
+import { MemberService } from '../../services/member.service';
+import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
+import { Paginator } from '../../../../shared/components/paginator/paginator';
+import { FilterDialog } from '../../../../shared/components/filter-dialog/filter-dialog';
+import { HighlightPipe } from '../../../../shared/pipes/highlight.pipe';
+import { CheckInService } from '../../../dashboard/services/checkin.service';
+import { AddMemberDialog } from '../../../../shared/components/add-member-dialog/add-member-dialog';
 
 @Component({
   standalone: true,
