@@ -1,7 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import { of } from 'rxjs';
-import { Trainer, ApiList } from '../../models/models';
-import trainersData from '../../../assets/data/trainers.json';
+import { Trainer } from '../models/trainer.model';
+import { ApiList } from '../../../core/models/api-list.model';
+import trainersData from '../../../../assets/data/trainers.json';
 
 @Injectable({ providedIn: 'root' })
 export class TrainerService {
@@ -22,7 +23,10 @@ export class TrainerService {
       (!this.status() || (this.status() === 'Active' ? trainer.isActive : !trainer.isActive))
     );
     const start = (this.page() - 1) * this.pageSize();
-    return of<ApiList<Trainer>>({ items: filtered.slice(start, start + this.pageSize()), total: filtered.length });
+    return of<ApiList<Trainer>>({
+      items: filtered.slice(start, start + this.pageSize()),
+      total: filtered.length
+    });
   }
 
   get(id: string) {
@@ -31,8 +35,12 @@ export class TrainerService {
 
   create(t: Partial<Trainer>) {
     const newTrainer: Trainer = {
-      id: `t${Date.now()}`, name: t.name ?? '', specialty: t.specialty ?? '',
-      branch: t.branch ?? 'Downtown Branch', email: t.email ?? '', phone: t.phone ?? '',
+      id: `t${Date.now()}`,
+      name: t.name ?? '',
+      specialty: t.specialty ?? '',
+      branch: t.branch ?? 'Downtown Branch',
+      email: t.email ?? '',
+      phone: t.phone ?? '',
       isActive: t.isActive ?? true
     };
     this.data.update(items => [...items, newTrainer]);
