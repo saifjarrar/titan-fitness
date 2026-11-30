@@ -46,3 +46,40 @@ Then open:
 - Angular Material `MatDialog`
 
 No Node API, REST backend, database server, or HTTP interceptor is required.
+## Frontend architecture
+
+The application follows a feature-first Angular structure. Each feature owns its routes, screens, and domain services; cross-feature UI building blocks live in shared.
+
+```text
+src/app/
+  core/                 # app-wide infrastructure and singleton services
+  features/
+    dashboard/          # dashboard and check-in workflows
+    members/             # member directory, profile, freeze workflow
+    classes/             # schedule, class details, booking workflows
+    trainers/            # trainer directory and profiles
+    plans/               # membership plans and details
+  shared/
+    components/          # reusable dialogs, badges, pagination
+    directives/
+    pipes/
+    services/
+  models/                # shared domain contracts
+  app.ts                 # root shell component
+  app.html               # root shell template
+  app.css                # root shell styles
+```
+
+### Component file convention
+
+Components use separate files rather than inline templates:
+
+- `<component>.ts` — component state, inputs/outputs, and behavior.
+- `<component>.html` — Angular template.
+- `<component>.css` — component-scoped styles.
+
+Global design tokens and application-wide layout rules remain in `src/styles.css`. Feature services and JSON seed data remain frontend-only; runtime changes are still in-memory unless persisted by a backend.
+
+### Refactor workflow
+
+Work is being performed on `refactor/feature-based-structure`. The original history is preserved on `backup/pre-feature-refactor-2026-11-30`.
