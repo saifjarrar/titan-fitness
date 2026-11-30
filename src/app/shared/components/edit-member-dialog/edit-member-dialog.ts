@@ -6,68 +6,41 @@ import {
   MAT_DIALOG_DATA
 } from '@angular/material/dialog';
 
-import { MemberService } from '../../../features/members/member.service';
-import { Member } from '../../../models/models';
+import { MemberService } from '../../../features/members/services/member.service';
+import { Member } from '../../../features/members/models/member.model';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-edit-member-dialog',
   standalone: true,
-  imports: [
-    FormsModule,
-    MatDialogModule
-  ],
-
+  imports: [FormsModule, MatDialogModule],
   templateUrl: './edit-member-dialog.html',
-
   styleUrl: './edit-member-dialog.css'
 })
-
 export class EditMemberDialog {
-
   ref = inject(MatDialogRef<EditMemberDialog>);
-
   private members = inject(MemberService);
-
   private toast = inject(ToastService);
-
   private data = inject<{ member: Member }>(MAT_DIALOG_DATA);
 
   name = signal(this.data.member.name);
-
   email = signal(this.data.member.email);
-
   phone = signal(this.data.member.phone);
-
   address = signal(this.data.member.address);
-
   branch = signal(this.data.member.branch);
-
   status = signal<Member['status']>(this.data.member.status);
 
   save() {
-
     this.members.update(this.data.member.id, {
-
       name: this.name(),
-
       email: this.email(),
-
       phone: this.phone(),
-
       address: this.address(),
-
       branch: this.branch(),
-
       status: this.status()
-
     }).subscribe(() => {
-
       this.toast.show('Profile updated successfully.');
-
       this.ref.close(true);
-
     });
-
   }
 }

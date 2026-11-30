@@ -1,10 +1,10 @@
-export type MemberStatus = 'Active' | 'Frozen' | 'Expired';
+export type Status = 'Active' | 'Frozen' | 'Expired';
 
 export interface Member {
   id: string;
   name: string;
   branch: string;
-  status: MemberStatus;
+  status: Status;
   joinedDate: string;
   email: string;
   phone: string;
