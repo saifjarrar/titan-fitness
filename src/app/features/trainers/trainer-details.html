@@ -1,0 +1,9 @@
+ <div class="page"><a class="link" routerLink="/trainers">← Back to Trainers</a><div class="page-header" style="margin-top:8px"><div><h1 class="page-title">{{isNew()?'Add Trainer':isView()?'Trainer Details':'Edit Trainer'}}</h1><p class="page-subtitle">Create, view or update trainer information.</p></div></div>
+ <section class="card section-card"><div class="form-grid">
+ <div class="field"><label>Name *</label><input class="input" [ngModel]="name()" (ngModelChange)="name.set($event)" [readonly]="isView()"></div>
+ <div class="field"><label>Specialty *</label><input class="input" [ngModel]="specialty()" (ngModelChange)="specialty.set($event)" [readonly]="isView()"></div>
+ <div class="field"><label>Branch *</label><select class="select" [ngModel]="branch()" (ngModelChange)="branch.set($event)" [disabled]="isView()"><option>Downtown Branch</option><option>Uptown Branch</option></select></div>
+ <div class="field"><label>Email</label><input class="input" type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" [readonly]="isView()"></div>
+ <div class="field"><label>Phone</label><input class="input" [ngModel]="phone()" (ngModelChange)="phone.set($event)" [readonly]="isView()"></div>
+ <div class="field"><label>Status</label><select class="select" [ngModel]="active()" (ngModelChange)="active.set($event)" [disabled]="isView()"><option [ngValue]="true">Active</option><option [ngValue]="false">Inactive</option></select></div>
+ </div><div class="actions" style="margin-top:20px"><a class="btn" routerLink="/trainers">Cancel</a>@if(!isView()){<button class="btn primary" [disabled]="!name()||!specialty()" (click)="save()">Save Trainer</button>}</div></section></div>
