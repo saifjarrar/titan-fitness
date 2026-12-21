@@ -1,5 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, computed } from '@angular/core';
 import { of } from 'rxjs';
+import { paginate, updateById } from '../../../shared/utils/collection';
 import { Plan } from '../models/plan.model';
 import { ApiList } from '../../../core/models/api-list.model';
 import plansData from '../../../../assets/data/plans.json';
@@ -14,48 +15,56 @@ export class PlanService {
   access = signal('');
   status = signal('');
 
-  list() {
+  setSearch(value: string) {
+    this.search.set(value);
+    this.page.set(1);
+  }
+  setDuration(value: string) {
+    this.duration.set(value);
+    this.page.set(1);
+  }
+  setAccess(value: string) {
+    this.access.set(value);
+    this.page.set(1);
+  }
+
+  readonly results = computed<ApiList<Plan>>(() => {
     const search = this.search().toLowerCase().trim();
-    const filtered = this.data().filter(plan =>
-      (!search || plan.name.toLowerCase().includes(search)) &&
-      (!this.duration() || String(plan.durationMonths) === this.duration()) &&
-      (!this.access() || plan.accessScope === this.access()) &&
-      (!this.status() || (this.status() === 'Published' ? plan.isPublished : !plan.isPublished))
+    const filtered = this.data().filter(
+      (plan) =>
+        (!search || plan.name.toLowerCase().includes(search)) &&
+        (!this.duration() || String(plan.durationMonths) === this.duration()) &&
+        (!this.access() || plan.accessScope === this.access()) &&
+        (!this.status() || (this.status() === 'Published' ? plan.isPublished : !plan.isPublished)),
     );
-    const start = (this.page() - 1) * this.pageSize();
-    return of<ApiList<Plan>>({
-      items: filtered.slice(start, start + this.pageSize()),
-      total: filtered.length
-    });
+    return paginate(filtered, this.page(), this.pageSize());
+  });
+
+  list() {
+    return of(this.results());
   }
 
   get(id: string) {
-    return of(this.data().find(plan => plan.id === id)!);
+    return of(this.data().find((plan) => plan.id === id) ?? null);
   }
 
-  create(p: Partial<Plan>) {
+  create(plan: Partial<Plan>) {
     const newPlan: Plan = {
       id: `p${Date.now()}`,
-      name: p.name ?? '',
-      price: p.price ?? 0,
-      durationMonths: p.durationMonths ?? 1,
-      isPublished: p.isPublished ?? false,
-      maxFreezeDays: p.maxFreezeDays ?? 0,
-      maxFreezes: p.maxFreezes ?? 0,
-      guestPassQuota: p.guestPassQuota ?? 0,
-      accessScope: p.accessScope ?? 'All Branches'
+      name: plan.name ?? '',
+      price: plan.price ?? 0,
+      durationMonths: plan.durationMonths ?? 1,
+      isPublished: plan.isPublished ?? false,
+      maxFreezeDays: plan.maxFreezeDays ?? 0,
+      maxFreezes: plan.maxFreezes ?? 0,
+      guestPassQuota: plan.guestPassQuota ?? 0,
+      accessScope: plan.accessScope ?? 'All Branches',
     };
-    this.data.update(items => [...items, newPlan]);
+    this.data.update((items) => [...items, newPlan]);
     return of(newPlan);
   }
 
   update(id: string, changes: Partial<Plan>) {
-    let updated!: Plan;
-    this.data.update(items => items.map(plan => {
-      if (plan.id !== id) return plan;
-      updated = { ...plan, ...changes };
-      return updated;
-    }));
-    return of(updated);
+    return updateById(this.data, id, changes);
   }
 }
