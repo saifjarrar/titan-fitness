@@ -4,10 +4,31 @@ import { ClassService } from '../../services/class.service';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 
 @Component({
- standalone:true,selector:'app-classes',imports:[RouterLink,StatusBadge],
- templateUrl: './classes.html',
-  styleUrl: './classes.css'
+  standalone: true,
+  selector: 'app-classes',
+  imports: [RouterLink, StatusBadge],
+  templateUrl: './classes.html',
+  styleUrl: './classes.css',
 })
 export class Classes {
- service=inject(ClassService); branch=signal(''); date=signal(''); branches=computed(()=>[...new Set(this.service.data().map(c=>c.branch))]); classes=computed(()=>this.service.data().filter(c=>(!this.branch()||c.branch===this.branch())&&(!this.date()||c.date===this.date()))); bookings=computed(()=>this.classes().reduce((n,c)=>n+c.enrolled,0)); fillRate=computed(()=>Math.round(this.bookings()/Math.max(1,this.classes().reduce((n,c)=>n+c.capacity,0))*100));
+  private readonly schedule = inject(ClassService).data.asReadonly();
+  readonly branch = signal('');
+  readonly date = signal('');
+  readonly branches = computed(() => [
+    ...new Set(this.schedule().map((session) => session.branch)),
+  ]);
+  readonly classes = computed(() =>
+    this.schedule().filter(
+      (session) =>
+        (!this.branch() || session.branch === this.branch()) &&
+        (!this.date() || session.date === this.date()),
+    ),
+  );
+  readonly bookings = computed(() =>
+    this.classes().reduce((sum, session) => sum + session.enrolled, 0),
+  );
+  readonly fillRate = computed(() => {
+    const capacity = this.classes().reduce((sum, session) => sum + session.capacity, 0);
+    return capacity ? Math.round((this.bookings() * 100) / capacity) : 0;
+  });
 }
