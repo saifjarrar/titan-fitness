@@ -43,16 +43,19 @@ No Node API, REST backend, database server, or HTTP interceptor is required.
 
 ## Feature-first architecture
 
-Every business area is self-contained under `src/app/features/<feature>/`. The structure follows the same component/service/model split used in the restaurant frontend:
+Every business area is self-contained under `src/app/features/<feature>/`. The root component hosts the router. The main layout owns navigation, global search and the shared shell.
 
 ```text
 src/app/
   core/
+    layouts/
+      main-layout/
     models/
       api-list.model.ts
   features/
     dashboard/
       components/
+        new-checkin-dialog/
         dashboard/
           dashboard.ts
           dashboard.html
@@ -65,6 +68,9 @@ src/app/
     members/
       components/
         members/
+        add-member-dialog/
+        filter-dialog/
+        edit-member-dialog/
         member-profile/
         freeze-membership/
       models/
@@ -103,6 +109,7 @@ src/app/
       plans.routes.ts
   shared/
     components/
+    utils/
     directives/
     pipes/
     services/
@@ -122,7 +129,7 @@ Each component lives in its own folder and keeps its TypeScript, template, and s
 
 ### Routing and lazy loading
 
-The root `app.routes.ts` lazy-loads each feature's route file with `loadChildren`. The feature route file lazy-loads its standalone screens with `loadComponent`, so screens are loaded only when their route is visited.
+The root `app.routes.ts` mounts the features under `MainLayoutComponent` and lazy-loads each feature's route file with `loadChildren`. The feature route file lazy-loads its standalone screens with `loadComponent`, so screens are loaded only when their route is visited.
 
 ### Shared vs. feature-owned code
 
@@ -130,5 +137,7 @@ The root `app.routes.ts` lazy-loads each feature's route file with `loadChildren
 - `core/models` contains generic application-wide contracts such as `ApiList<T>`.
 - `shared` contains reusable UI, directives, pipes, and cross-feature utilities.
 - `src/styles.css` remains the home for global design tokens and application-wide layout rules.
+
+The New Check-in dialog loads on demand. The member booking view is available at `/classes/book-session-member`.
 
 Feature data remains frontend-only and in-memory until a backend/persistence layer is introduced.
