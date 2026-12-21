@@ -52,7 +52,7 @@ export class MainLayoutComponent {
   async openCheckin() {
     this.closeMenu();
     const { NewCheckinDialog } =
-      await import('../../../shared/components/new-checkin-dialog/new-checkin-dialog');
+      await import('../../../features/dashboard/components/new-checkin-dialog/new-checkin-dialog');
     this.dialog.open(NewCheckinDialog, { width: '650px' });
   }
 
