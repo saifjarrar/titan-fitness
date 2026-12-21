@@ -9,25 +9,20 @@ import { FitnessClass } from '../../models/fitness-class.model';
   standalone: true,
   selector: 'app-class-details',
   imports: [FormsModule, RouterLink],
-
   templateUrl: './class-details.html',
-  styleUrl: './class-details.css'
+  styleUrl: './class-details.css',
 })
 export class ClassDetails {
-
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  private service = inject(ClassService);
-  private toast = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly service = inject(ClassService);
+  private readonly toast = inject(ToastService);
 
   id = this.route.snapshot.paramMap.get('id');
 
   isNew = computed(() => !this.id);
 
-  isView = computed(() =>
-    !!this.id &&
-    !this.route.snapshot.url.some(s => s.path === 'edit')
-  );
+  isView = computed(() => !!this.id && !this.route.snapshot.url.some((s) => s.path === 'edit'));
 
   name = signal('');
   branch = signal('Downtown Branch');
@@ -40,30 +35,29 @@ export class ClassDetails {
   description = signal('');
 
   constructor() {
-
     if (this.id) {
+      this.service.get(this.id).subscribe((fitnessClass) => {
+        if (!fitnessClass) {
+          this.toast.show('Class not found.');
+          void this.router.navigate(['/classes']);
+          return;
+        }
 
-      this.service.get(this.id).subscribe(c => {
-
-        this.name.set(c.name);
-        this.branch.set(c.branch);
-        this.trainer.set(c.trainer);
-        this.studio.set(c.studio);
-        this.date.set(c.date);
-        this.startTime.set(c.startTime);
-        this.capacity.set(c.capacity);
-        this.duration.set(c.duration);
-        this.description.set(c.description);
-
+        this.name.set(fitnessClass.name);
+        this.branch.set(fitnessClass.branch);
+        this.trainer.set(fitnessClass.trainer);
+        this.studio.set(fitnessClass.studio);
+        this.date.set(fitnessClass.date);
+        this.startTime.set(toTimeInput(fitnessClass.startTime));
+        this.capacity.set(fitnessClass.capacity);
+        this.duration.set(fitnessClass.duration);
+        this.description.set(fitnessClass.description);
       });
-
     }
-
   }
 
   save() {
-
-    const c: Partial<FitnessClass> = {
+    const fitnessClass: Partial<FitnessClass> = {
       name: this.name(),
       branch: this.branch(),
       trainer: this.trainer(),
@@ -73,22 +67,22 @@ export class ClassDetails {
       capacity: this.capacity(),
       duration: this.duration(),
       description: this.description(),
-      status: 'Upcoming',
-      enrolled: 0,
-      waitlist: 0
     };
 
-    const req = this.id
-      ? this.service.update(this.id, c)
-      : this.service.create(c);
+    const saveRequest = this.id
+      ? this.service.update(this.id, fitnessClass)
+      : this.service.create(fitnessClass);
 
-    req.subscribe(() => {
-
+    saveRequest.subscribe(() => {
       this.toast.show('Class saved.');
       this.router.navigate(['/classes']);
-
     });
-
   }
+}
 
+function toTimeInput(time: string): string {
+  const match = /^(\d{1,2}):(\d{2}) (AM|PM)$/i.exec(time);
+  if (!match) return time;
+  const hours = (Number(match[1]) % 12) + (match[3].toUpperCase() === 'PM' ? 12 : 0);
+  return String(hours).padStart(2, '0') + ':' + match[2];
 }
