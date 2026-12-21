@@ -5,14 +5,59 @@ import { TrainerService } from '../../services/trainer.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 
 @Component({
- standalone:true,selector:'app-trainer-details',imports:[FormsModule,RouterLink],
- templateUrl: './trainer-details.html',
-  styleUrl: './trainer-details.css'
+  standalone: true,
+  selector: 'app-trainer-details',
+  imports: [FormsModule, RouterLink],
+  templateUrl: './trainer-details.html',
+  styleUrl: './trainer-details.css',
 })
 export class TrainerDetails {
- private route=inject(ActivatedRoute);private router=inject(Router);private service=inject(TrainerService);private toast=inject(ToastService);
- id=this.route.snapshot.paramMap.get('id');isNew=computed(()=>!this.id);isView=computed(()=>!!this.id&&!this.route.snapshot.url.some(s=>s.path==='edit'));
- name=signal('');specialty=signal('');branch=signal('Downtown Branch');email=signal('');phone=signal('');active=signal(true);
- constructor(){if(this.id)this.service.get(this.id).subscribe(t=>{this.name.set(t.name);this.specialty.set(t.specialty);this.branch.set(t.branch);this.email.set(t.email);this.phone.set(t.phone);this.active.set(t.isActive)})}
- save(){const t={name:this.name(),specialty:this.specialty(),branch:this.branch(),email:this.email(),phone:this.phone(),isActive:this.active()};const req=this.id?this.service.update(this.id,t):this.service.create(t);req.subscribe(()=>{this.toast.show('Trainer saved.');this.router.navigate(this.id?['/trainers',this.id]:['/trainers'])})}
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly service = inject(TrainerService);
+  private readonly toast = inject(ToastService);
+  id = this.route.snapshot.paramMap.get('id');
+  isNew = computed(() => !this.id);
+  isView = computed(() => !!this.id && !this.route.snapshot.url.some((s) => s.path === 'edit'));
+  name = signal('');
+  specialty = signal('');
+  branch = signal('Downtown Branch');
+  email = signal('');
+  phone = signal('');
+  active = signal(true);
+
+  constructor() {
+    if (!this.id) return;
+    this.service.get(this.id).subscribe((trainer) => {
+      if (!trainer) {
+        this.toast.show('Trainer not found.');
+        void this.router.navigate(['/trainers']);
+        return;
+      }
+      this.name.set(trainer.name);
+      this.specialty.set(trainer.specialty);
+      this.branch.set(trainer.branch);
+      this.email.set(trainer.email);
+      this.phone.set(trainer.phone);
+      this.active.set(trainer.isActive);
+    });
+  }
+
+  save() {
+    const trainer = {
+      name: this.name(),
+      specialty: this.specialty(),
+      branch: this.branch(),
+      email: this.email(),
+      phone: this.phone(),
+      isActive: this.active(),
+    };
+    const saveRequest = this.id
+      ? this.service.update(this.id, trainer)
+      : this.service.create(trainer);
+    saveRequest.subscribe(() => {
+      this.toast.show('Trainer saved.');
+      this.router.navigate(this.id ? ['/trainers', this.id] : ['/trainers']);
+    });
+  }
 }
