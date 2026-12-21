@@ -12,6 +12,11 @@ export const CLASS_ROUTES: Routes = [
       import('./components/class-details/class-details').then(m => m.ClassDetails)
   },
   {
+    path: 'book-session-member',
+    loadComponent: () =>
+      import('./components/book-session-member/book-session-member').then(m => m.BookSessionMember)
+  },
+  {
     path: ':id/book',
     loadComponent: () =>
       import('./components/book-session/book-session').then(m => m.BookSession)
