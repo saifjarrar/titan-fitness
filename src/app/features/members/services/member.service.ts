@@ -1,5 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, computed } from '@angular/core';
 import { of } from 'rxjs';
+import { paginate, updateById } from '../../../shared/utils/collection';
 import { Member } from '../models/member.model';
 import { ApiList } from '../../../core/models/api-list.model';
 import membersData from '../../../../assets/data/members.json';
@@ -7,10 +8,10 @@ import membersData from '../../../../assets/data/members.json';
 @Injectable({ providedIn: 'root' })
 export class MemberService {
   private data = signal<Member[]>(
-    membersData.map(member => ({
+    membersData.map((member) => ({
       ...member,
-      status: member.status as Member['status']
-    }))
+      status: member.status as Member['status'],
+    })),
   );
 
   page = signal(1);
@@ -19,25 +20,36 @@ export class MemberService {
   branch = signal('');
   status = signal('');
 
-  list() {
+  setSearch(value: string) {
+    this.search.set(value);
+    this.page.set(1);
+  }
+  setFilters(branch: string, status: string) {
+    this.branch.set(branch);
+    this.status.set(status);
+    this.page.set(1);
+  }
+
+  readonly results = computed<ApiList<Member>>(() => {
     const search = this.search().toLowerCase().trim();
-    const filtered = this.data().filter(member =>
-      (!search ||
-        member.name.toLowerCase().includes(search) ||
-        member.id.toLowerCase().includes(search)) &&
-      (!this.branch() || member.branch === this.branch()) &&
-      (!this.status() || member.status === this.status())
+    const filtered = this.data().filter(
+      (member) =>
+        (!search ||
+          member.name.toLowerCase().includes(search) ||
+          member.id.toLowerCase().includes(search)) &&
+        (!this.branch() || member.branch === this.branch()) &&
+        (!this.status() || member.status === this.status()),
     );
 
-    const start = (this.page() - 1) * this.pageSize();
-    return of<ApiList<Member>>({
-      items: filtered.slice(start, start + this.pageSize()),
-      total: filtered.length
-    });
+    return paginate(filtered, this.page(), this.pageSize());
+  });
+
+  list() {
+    return of(this.results());
   }
 
   get(id: string) {
-    return of(this.data().find(member => member.id === id)!);
+    return of(this.data().find((member) => member.id === id) ?? null);
   }
 
   create(member: Partial<Member>) {
@@ -56,24 +68,14 @@ export class MemberService {
       freezesUsed: member.freezesUsed ?? 0,
       maxFreezes: member.maxFreezes ?? 3,
       guestPassesUsed: member.guestPassesUsed ?? 0,
-      guestPassQuota: member.guestPassQuota ?? 0
+      guestPassQuota: member.guestPassQuota ?? 0,
     };
 
-    this.data.update(items => [...items, newMember]);
+    this.data.update((items) => [...items, newMember]);
     return of(newMember);
   }
 
   update(id: string, changes: Partial<Member>) {
-    let updated!: Member;
-
-    this.data.update(items =>
-      items.map(member => {
-        if (member.id !== id) return member;
-        updated = { ...member, ...changes };
-        return updated;
-      })
-    );
-
-    return of(updated);
+    return updateById(this.data, id, changes);
   }
 }
