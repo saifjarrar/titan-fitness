@@ -1,0 +1,170 @@
+<main class="entry">
+  <div class="poster">
+    <div class="brand">
+      <svg aria-hidden="true" width="38" height="34" viewBox="0 0 44 38" fill="currentColor">
+        <path d="M5 3h38l-4 8H1zM15 15h10L15 36H5zM28 15h9l-4 8H24z" /></svg
+      >TITAN <em>FITNESS</em>
+    </div>
+    <div class="art" aria-hidden="true"></div>
+    <div class="caption"><span></span> GYM MANAGEMENT</div>
+  </div>
+  <section class="access">
+    <div class="panel">
+      @if (auth.session()) {
+        <small class="eyebrow">STAFF PORTAL</small>
+        @if (mode() === 'login') {
+          <h1>Welcome back</h1>
+          <p>Sign in to manage your gym.</p>
+          <form (submit)="$event.preventDefault(); auth.submit(loginEmail.value, password.value)">
+            <div class="field">
+              <label for="email">Email address</label
+              ><input
+                id="email"
+                #loginEmail
+                [value]="email()"
+                (input)="email.set(loginEmail.value)"
+                type="email"
+                placeholder="name@yourgym.com"
+                autocomplete="username"
+                required
+                maxlength="150"
+              />
+            </div>
+            <div class="field">
+              <div class="between">
+                <label for="password">Password</label
+                ><button class="link" type="button" (click)="switchTo('request')">
+                  Forgot password?
+                </button>
+              </div>
+              <div class="secret">
+                <input
+                  id="password"
+                  #password
+                  [type]="visible() ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  required
+                  maxlength="128"
+                  placeholder="Enter password"
+                />
+                <button class="link" type="button" (click)="visible.set(!visible())">
+                  {{ visible() ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn primary" [disabled]="auth.loading()">
+              {{ auth.loading() ? 'Signing in…' : 'Sign in' }} <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          <button class="link extra" (click)="switchTo('verify')">Have a verification code?</button>
+        } @else {
+          <h1>{{ mode() === 'request' ? 'Reset password' : 'Verify your email' }}</h1>
+          <p>
+            {{
+              mode() === 'request'
+                ? 'Enter your manager email to receive a verification code.'
+                : 'Enter your emailed code and choose a new password.'
+            }}
+          </p>
+          @if (mode() === 'request') {
+            <form (submit)="$event.preventDefault(); send()">
+              <div class="field">
+                <label for="reset-email">Email address</label
+                ><input
+                  id="reset-email"
+                  type="email"
+                  [value]="email()"
+                  #resetEmail
+                  (input)="email.set(resetEmail.value)"
+                  autocomplete="email"
+                  required
+                  maxlength="150"
+                />
+              </div>
+              <button class="btn primary" [disabled]="busy()">
+                {{ busy() ? 'Sending…' : 'Send code' }}
+              </button>
+            </form>
+          } @else {
+            <form
+              (submit)="
+                $event.preventDefault(); confirm(code.value, newPassword.value, repeat.value)
+              "
+            >
+              <div class="field">
+                <label for="verify-email">Manager email</label
+                ><input
+                  id="verify-email"
+                  type="email"
+                  [value]="email()"
+                  #target
+                  (input)="email.set(target.value)"
+                  autocomplete="email"
+                  required
+                  maxlength="150"
+                />
+              </div>
+              <div class="field">
+                <label for="code">Verification code</label
+                ><input
+                  id="code"
+                  type="text"
+                  #code
+                  inputmode="numeric"
+                  pattern="[0-9]{6}"
+                  maxlength="6"
+                  autocomplete="one-time-code"
+                  required
+                  placeholder="000000"
+                />
+              </div>
+              <div class="field">
+                <label for="new-password">New password</label
+                ><input
+                  id="new-password"
+                  #newPassword
+                  type="password"
+                  required
+                  autocomplete="new-password"
+                  minlength="10"
+                  maxlength="128"
+                  aria-describedby="password-help"
+                />
+                <small id="password-help"
+                  >10+ characters, uppercase and lowercase letters, a number and a symbol.</small
+                >
+              </div>
+              <div class="field">
+                <label for="repeat">Confirm password</label
+                ><input
+                  id="repeat"
+                  type="password"
+                  #repeat
+                  autocomplete="new-password"
+                  required
+                  maxlength="128"
+                />
+              </div>
+              <button class="btn primary" [disabled]="busy()">
+                {{ busy() ? 'Verifying…' : 'Verify and save' }}
+              </button>
+            </form>
+          }
+          <button class="link extra" [disabled]="busy()" (click)="switchTo('login')">
+            ← Back to sign in
+          </button>
+        }
+      } @else if (auth.loading()) {
+        <p role="status">Connecting to Titan Fitness…</p>
+      } @else {
+        <h1>Connection unavailable</h1>
+        <button class="btn" (click)="auth.load()">Retry connection</button>
+      }
+      @if (error() || auth.error()) {
+        <p class="error" role="alert">{{ error() || auth.error() }}</p>
+      } @else if (note()) {
+        <p role="status" class="notice">{{ note() }}</p>
+      }
+    </div>
+  </section>
+</main>
