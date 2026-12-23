@@ -1,4 +1,3 @@
-import { PlanService } from '../../../plans/services/plan.service';
 import { Member } from '../../models/member.model';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -20,10 +19,6 @@ export class MemberProfile {
   private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(MemberService);
-  readonly plans = inject(PlanService);
-  readonly hasFreeze = computed(() =>
-    this.plans.records().some((p) => p.name === this.member()?.planName && p.maxFreezeDays > 0),
-  );
   member = signal<Member | null>(null);
 
   private readonly checkins = inject(CheckInService);
