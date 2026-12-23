@@ -1,7 +1,7 @@
-import { Injectable, computed, inject } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { ApiCollection } from '../../../core/services/api-collection';
 import { FitnessClass } from '../models/fitness-class.model';
-import { TrainerService } from '../../trainers/services/trainer.service';
+import { apiQuery } from '../../../core/services/api-query';
 export type ClassInput = Omit<
   FitnessClass,
   'id' | 'enrolled' | 'trainer' | 'status' | 'waitlist' | 'trainerId'
@@ -9,18 +9,28 @@ export type ClassInput = Omit<
 
 @Injectable({ providedIn: 'root' })
 export class ClassService extends ApiCollection<FitnessClass> {
-  private readonly trainers = inject(TrainerService);
   constructor() {
     super('/api/classes');
   }
 
-  readonly data = computed(() => {
-    const names = new Map(this.trainers.records().map((t) => [t.id, t.name]));
-    return this.records().map((session) => ({
-      ...session,
-      trainer: names.get(session.trainerId ?? '') ?? session.trainer,
-    }));
-  });
+  schedule(booking = false) {
+    const page = signal(1);
+    const branch = signal('');
+    const date = signal('');
+    const query = apiQuery(
+      '/api/classes',
+      () => ({
+        page: page(),
+        pageSize: 12,
+        booking,
+        branch: branch(),
+        date: date(),
+      }),
+      { items: [] as FitnessClass[], total: 0, capacity: 0, bookings: 0, branches: [] as string[] },
+      ['classes', 'trainers'],
+    );
+    return { ...query, page, branch, date };
+  }
   get(id: string) {
     return this.fetch(id);
   }
@@ -29,8 +39,5 @@ export class ClassService extends ApiCollection<FitnessClass> {
   }
   update(id: string, input: ClassInput) {
     return this.save(input, id);
-  }
-  acceptBooking(session: FitnessClass) {
-    this.remember(session);
   }
 }
