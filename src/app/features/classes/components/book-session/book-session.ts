@@ -1,10 +1,10 @@
+import { memberOptions, apiQuery } from '../../../../core/services/api-query';
 import { finalize } from 'rxjs';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
-import { ClassService } from '../../services/class.service';
+import { FitnessClass } from '../../models/fitness-class.model';
 import { BookingService } from '../../services/booking.service';
-import { MemberService } from '../../../members/services/member.service';
 
 @Component({
   standalone: true,
@@ -14,21 +14,39 @@ import { MemberService } from '../../../members/services/member.service';
 })
 export class BookSession {
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
-  private readonly service = inject(ClassService);
-  private readonly directory = inject(MemberService);
+  readonly options = memberOptions();
   readonly booking = inject(BookingService);
-  readonly session = computed(() => this.service.data().find((c) => c.id === this.id));
-  readonly members = computed(() => this.directory.records().filter((m) => m.status === 'Active'));
+  readonly record = apiQuery<FitnessClass | null>(
+    '/api/classes/' + encodeURIComponent(this.id ?? ''),
+    () => ({}),
+    null,
+  );
+  readonly session = this.record.data;
+  readonly members = this.options.data;
   readonly selected = signal('');
   readonly message = signal('');
   readonly confirmed = signal(false);
   readonly pending = signal(false);
-  constructor() {
-    if (this.id) this.booking.load(this.id).subscribe();
+  readonly reservations = apiQuery<string[]>(
+    '/api/classes/' + encodeURIComponent(this.id ?? '') + '/bookings',
+    () => ({}),
+    [],
+  );
+  hasBooking() {
+    return this.reservations.data().includes(this.selected());
   }
   confirm() {
     const session = this.session();
-    if (!session || this.confirmed() || this.pending() || !this.selected()) return;
+    if (
+      !session ||
+      this.confirmed() ||
+      this.pending() ||
+      this.hasBooking() ||
+      this.reservations.loading() ||
+      this.reservations.error() ||
+      !this.selected()
+    )
+      return;
     this.pending.set(true);
     this.booking
       .book(session.id, this.selected())
