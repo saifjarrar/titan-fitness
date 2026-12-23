@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 1010">
+  <defs>
+    <linearGradient id="rubber" x2=".85" y2="1">
+      <stop stop-color="#70767b"/><stop offset=".21" stop-color="#32363b"/><stop offset=".67" stop-color="#17191b"/><stop offset="1" stop-color="#080a0c"/>
+    </linearGradient>
+    <linearGradient id="steel" x1=".2" y1="0" x2=".65" y2="1">
+      <stop stop-color="#fff"/><stop offset=".25" stop-color="#727777"/><stop offset=".45" stop-color="#232629"/><stop offset=".66" stop-color="#b9bdbb"/><stop offset=".8" stop-color="#333638"/><stop offset="1" stop-color="#eaefea"/>
+    </linearGradient>
+    <linearGradient id="edge"><stop stop-color="#3c4146"/><stop offset=".3" stop-color="#14171b"/><stop offset="1" stop-color="#040508"/></linearGradient>
+    <linearGradient id="light" x1="0" y1="1" x2=".2" y2="0"><stop stop-color="#07090c"/><stop offset=".5" stop-color="#22262b"/><stop offset="1" stop-color="#101316"/></linearGradient>
+    <path id="upper" d="M-248 0a248 248 0 0 1 496 0"/>
+    <path id="lower" d="M-305 0a305 305 0 0 0 610 0"/>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/></filter>
+  </defs>
+  <path fill="url(#light)" d="M0 0h780v1010H0z"/>
+  <path fill="#bcf539" d="M-80 604 812 146v84L-80 688zM-80 704 812 246v12L-80 716z"/>
+  <g transform="translate(408 530) rotate(-26) skewX(-8) scale(1 .92)">
+    <path fill="url(#edge)" d="M-370 0v67a370 370 0 0 0 740 0V0z"/>
+    <circle r="370" fill="url(#rubber)" stroke="#4b5053" stroke-width="3"/>
+    <circle r="350" stroke="#101214" stroke-width="6" fill="none"/>
+    <circle r="340" stroke="#51555b" stroke-width="3" fill="none"/>
+    <circle r="328" fill="#101315"/>
+    <circle r="324" cy="6" fill="url(#rubber)"/>
+    <circle r="202" fill="url(#rubber)" stroke="#121415" stroke-width="8"/>
+    <circle r="190" fill="#191c1f" stroke="#3a3e40" stroke-width="4"/>
+    <circle r="170" fill="url(#rubber)"/>
+    <circle r="108" fill="#111316" stroke="#373b3e" stroke-width="3"/>
+    <circle r="88" fill="url(#steel)" stroke="#90979b" stroke-width="2"/>
+    <circle r="63" fill="#010203" stroke="#171b1c" stroke-width="5"/>
+    <path fill="#292d30" d="M-47 39a61 61 0 0 0 94 0q-47-30-94 0"/>
+    <g font-family="Arial,sans-serif" font-weight="900" fill="#c1fa40" text-anchor="middle">
+      <text font-size="86" letter-spacing="13"><textPath href="#upper" startOffset="50%">TITAN</textPath></text>
+      <text font-size="74" letter-spacing="10"><textPath href="#lower" startOffset="50%">FITNESS</textPath></text>
+      <g font-size="50"><text x="-270" y="8">25</text><text x="270" y="8">25</text></g>
+      <g font-size="24" letter-spacing="4"><text x="-270" y="38">KG</text><text x="270" y="38">KG</text></g>
+    </g>
+  </g>
+  <path filter="url(#grain)" opacity=".09" d="M0 0h780v1010H0z"/>
+</svg>
