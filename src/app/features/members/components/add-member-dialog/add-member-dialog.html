@@ -62,6 +62,9 @@
           </option>
         }
       </select>
+      @if (branch() && !plans().length) {
+        <small class="error">Publish a plan for this branch before adding a member.</small>
+      }
     </div>
   </div>
   <div class="actions">
