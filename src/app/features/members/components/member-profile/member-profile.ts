@@ -1,10 +1,11 @@
+import { apiQuery } from '../../../../core/services/api-query';
 import { Member } from '../../models/member.model';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { MemberService } from '../../services/member.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
-import { CheckInService } from '../../../dashboard/services/checkin.service';
+import { CheckIn } from '../../../dashboard/models/check-in.model';
 import { MatDialog } from '@angular/material/dialog';
 import { EditMemberDialog } from '../edit-member-dialog/edit-member-dialog';
 
@@ -18,30 +19,28 @@ import { EditMemberDialog } from '../edit-member-dialog/edit-member-dialog';
 export class MemberProfile {
   private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
-  private readonly service = inject(MemberService);
-  member = signal<Member | null>(null);
-
-  private readonly checkins = inject(CheckInService);
-  readonly visits = computed(() =>
-    this.checkins
-      .recent()
-      .filter((v) => v.memberId === this.member()?.id)
-      .slice(0, 4),
+  private readonly params = toSignal(this.route.paramMap, {
+    initialValue: this.route.snapshot.paramMap,
+  });
+  readonly record = apiQuery<Member | null>(
+    () => '/api/members/' + encodeURIComponent(this.params().get('id') ?? ''),
+    () => ({}),
+    null,
+    ['members'],
   );
-  constructor() {
-    this.loadMember(this.route.snapshot.paramMap.get('id')!);
-  }
+  readonly member = this.record.data;
 
+  readonly history = apiQuery<CheckIn[]>(
+    '/api/check-ins',
+    () => {
+      const member = this.member();
+      return member ? { memberId: member.id, pageSize: 4 } : null;
+    },
+    [],
+    ['check-ins'],
+  );
+  readonly visits = this.history.data;
   editProfile(member: Member) {
-    this.dialog
-      .open(EditMemberDialog, { width: '450px', data: { member } })
-      .afterClosed()
-      .subscribe((saved) => {
-        if (saved) this.loadMember(member.id);
-      });
-  }
-
-  private loadMember(id: string) {
-    this.service.get(id).subscribe((member) => this.member.set(member ?? null));
+    this.dialog.open(EditMemberDialog, { width: '450px', data: { member } });
   }
 }
