@@ -1,0 +1,37 @@
+<section>
+  <header>
+    <h2>Manager access</h2>
+    <button aria-label="Close" (click)="dialog.close()">×</button>
+  </header>
+  <p class="muted">{{ auth.session()?.email }}</p>
+  <button class="btn" [disabled]="state.saving()" (click)="changePassword()">
+    Email a password change code
+  </button>
+  <hr />
+  <h3>Invite a manager</h3>
+  <p class="muted">
+    Only invite trusted staff. After verifying their email they will have full manager access.
+  </p>
+  <form (submit)="$event.preventDefault(); invite(address.value)">
+    <div class="field">
+      <label for="invite-email">Manager email</label>
+      <input
+        type="email"
+        required
+        id="invite-email"
+        #address
+        maxlength="150"
+        autocomplete="off"
+        class="input"
+      />
+    </div>
+    <button type="submit" class="btn primary" [disabled]="state.saving()">Send invitation</button>
+  </form>
+  @if (notice()) {
+    <p role="status">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p role="alert" class="error">{{ error() }}</p>
+  }
+  <button class="btn" (click)="auth.logout()" [disabled]="state.saving()">Sign out</button>
+</section>
