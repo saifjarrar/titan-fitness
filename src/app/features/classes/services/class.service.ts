@@ -57,4 +57,7 @@ export class ClassService extends ApiCollection<FitnessClass> {
     }
     return updateById(this.items, id, changes);
   }
+  acceptBooking(session: FitnessClass) {
+    this.remember(session);
+  }
 }
