@@ -12,6 +12,7 @@ export interface Member {
   planName: string;
   planPrice: number;
   planEndDate: string;
+  freeze?: { startDate: string; days: number; reason: string; notes: string };
   freezesUsed: number;
   maxFreezes: number;
   guestPassesUsed: number;
