@@ -1,13 +1,19 @@
-<div class="page">
+<div class="page form-page">
   <a class="link" routerLink="/plans">← Back to Plans</a>
   <h1 class="page-title" style="margin-top: 8px">
     {{ isNew() ? 'Add Plan' : isView() ? 'Plan Details' : 'Edit Plan' }}
   </h1>
-  <section class="card section-card">
+  <form appValidate ngNoForm (validSubmit)="save()" class="card section-card">
+    @if (!isView()) {
+      <p class="form-hint">Fields marked * are required.</p>
+    }
     <div class="form-grid">
       <div class="field">
-        <label>Plan Name *</label
+        <label for="plan-details-name">Plan Name *</label
         ><input
+          id="plan-details-name"
+          required
+          maxlength="100"
           class="input"
           [ngModel]="name()"
           (ngModelChange)="name.set($event)"
@@ -15,8 +21,13 @@
         />
       </div>
       <div class="field">
-        <label>Price *</label
+        <label for="plan-details-price">Price (USD) *</label
         ><input
+          id="plan-details-price"
+          required
+          min="0.01"
+          step="0.01"
+          title="Use a positive amount with up to two decimals."
           class="input"
           type="number"
           [ngModel]="price()"
@@ -25,8 +36,12 @@
         />
       </div>
       <div class="field">
-        <label>Duration (Months)</label
+        <label for="plan-details-duration">Duration (Months) *</label
         ><input
+          id="plan-details-duration"
+          required
+          min="1"
+          step="1"
           class="input"
           type="number"
           [ngModel]="duration()"
@@ -35,8 +50,10 @@
         />
       </div>
       <div class="field">
-        <label>Access Scope</label
+        <label for="plan-details-access">Access Scope *</label
         ><select
+          id="plan-details-access"
+          required
           class="select"
           [ngModel]="access()"
           (ngModelChange)="access.set($event)"
@@ -47,8 +64,12 @@
         </select>
       </div>
       <div class="field">
-        <label>Max Freeze Days</label
+        <label for="plan-details-maxFreezeDays">Max Freeze Days *</label
         ><input
+          id="plan-details-maxFreezeDays"
+          required
+          min="0"
+          step="1"
           class="input"
           type="number"
           [ngModel]="maxFreezeDays()"
@@ -57,8 +78,12 @@
         />
       </div>
       <div class="field">
-        <label>Max Freezes</label
+        <label for="plan-details-maxFreezes">Max Freezes *</label
         ><input
+          id="plan-details-maxFreezes"
+          required
+          min="0"
+          step="1"
           class="input"
           type="number"
           [ngModel]="maxFreezes()"
@@ -67,8 +92,12 @@
         />
       </div>
       <div class="field">
-        <label>Guest Pass Quota</label
+        <label for="plan-details-guestPassQuota">Guest Pass Quota *</label
         ><input
+          id="plan-details-guestPassQuota"
+          required
+          min="0"
+          step="1"
           class="input"
           type="number"
           [ngModel]="guestPassQuota()"
@@ -77,8 +106,10 @@
         />
       </div>
       <div class="field">
-        <label>Published</label
+        <label for="plan-details-published">Published *</label
         ><select
+          id="plan-details-published"
+          required
           class="select"
           [ngModel]="published()"
           (ngModelChange)="published.set($event)"
@@ -89,13 +120,14 @@
         </select>
       </div>
     </div>
-    <div class="actions" style="margin-top: 20px">
-      <a class="btn" routerLink="/plans">Cancel</a>
+    <div class="actions">
+      <a class="btn" routerLink="/plans">{{ isView() ? 'Back' : 'Cancel' }}</a>
+      @if (isView()) {
+        <a class="btn primary" [routerLink]="['/plans', id, 'edit']">Edit details</a>
+      }
       @if (!isView()) {
-        <button class="btn primary" [disabled]="!name() || price() <= 0" (click)="save()">
-          Save Plan
-        </button>
+        <button class="btn primary" type="submit">Save Plan</button>
       }
     </div>
-  </section>
+  </form>
 </div>
