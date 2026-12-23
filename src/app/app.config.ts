@@ -1,3 +1,5 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { portalInterceptor } from './core/services/portal.interceptor';
 import { ApplicationConfig } from '@angular/core';
 import {
   ActivatedRouteSnapshot,
@@ -24,6 +26,7 @@ class RecordRouteReuseStrategy extends BaseRouteReuseStrategy {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
+    provideHttpClient(withInterceptors([portalInterceptor])),
     { provide: RouteReuseStrategy, useClass: RecordRouteReuseStrategy },
     provideAnimationsAsync(),
   ],
