@@ -1,67 +1,93 @@
+import { Paginator } from '../../../../shared/components/paginator/paginator';
+import { ApiList } from '../../../../core/models/api-list.model';
+import { apiQuery } from '../../../../core/services/api-query';
+import { FitnessClass } from '../../../classes/models/fitness-class.model';
+import { CheckIn } from '../../models/check-in.model';
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Icon } from '../../../../shared/components/icon/icon';
-import { CheckInService } from '../../services/checkin.service';
-import { ClassService } from '../../../classes/services/class.service';
-import { MemberService } from '../../../members/services/member.service';
-import { attendance, curve } from '../../models/attendance';
-import { localDate } from '../../../../shared/utils/local-date';
+import { curve } from '../../models/attendance';
+
+interface Overview {
+  today: string;
+  members: number;
+  active: number;
+  expired: number;
+  frozen: number;
+  expiring: number;
+  checkIns: number;
+  classCount: number;
+  bookings: number;
+  openSpots: number;
+  occupancy: number | null;
+  sessions: FitnessClass[];
+  attendance: { date: string; count: number; prior: number }[];
+  recent: ApiList<{ visit: CheckIn; planName: string | null }>;
+}
+
 @Component({
   standalone: true,
   selector: 'app-dashboard',
-  imports: [RouterLink, DatePipe, Icon],
+  imports: [Paginator, RouterLink, DatePipe, Icon],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class Dashboard {
   private readonly dialog = inject(MatDialog);
-  readonly checkins = inject(CheckInService);
-  readonly members = inject(MemberService).records;
-  readonly schedule = inject(ClassService).data;
-  readonly today = localDate();
   readonly days = signal(7);
   readonly expanded = signal(false);
+  readonly visitPage = signal(1);
+  readonly older = apiQuery<Overview['recent'] | null>(
+    '/api/dashboard/visits',
+    () => (this.expanded() && this.visitPage() > 1 ? { page: this.visitPage() } : null),
+    null,
+    ['members', 'check-ins', 'plans'],
+  );
+  readonly recent = computed(() =>
+    this.visitPage() === 1 ? this.overview.data()?.recent : this.older.data(),
+  );
   readonly hover = signal<number | null>(null);
-  readonly sessions = computed(() =>
-    this.schedule()
-      .filter((c) => c.date === this.today && c.status !== 'Cancelled')
-      .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+  readonly overview = apiQuery<Overview | null>(
+    '/api/dashboard',
+    () => ({ days: this.days() }),
+    null,
+    ['members', 'check-ins', 'classes', 'plans', 'trainers'],
   );
   readonly stats = computed(() => {
-    const capacity = this.sessions().reduce((sum, c) => sum + c.capacity, 0);
-    const booked = this.sessions().reduce((sum, c) => sum + c.enrolled, 0);
-    const active = this.members().filter((m) => m.status === 'Active').length;
+    const data = this.overview.data();
+    if (!data) return [];
     return [
       {
         icon: 'checkin',
         title: 'Check-ins today',
-        value: this.checkins.todayCount(),
+        value: data.checkIns,
         caption: 'Across all branches',
       },
       {
         icon: 'members',
         title: 'Active members',
-        value: active,
-        caption: 'Of ' + this.members().length + ' registered members',
+        value: data.active,
+        caption:
+          data.members + ' total · ' + data.frozen + ' frozen · ' + data.expired + ' expired',
       },
       {
         icon: 'classes',
         title: 'Classes today',
-        value: this.sessions().length,
-        caption: booked + ' bookings',
+        value: data.classCount,
+        caption: data.bookings + ' bookings',
       },
       {
         icon: 'activity',
         title: 'Class occupancy',
-        value: capacity ? Math.round((booked * 100) / capacity) + '%' : '—',
-        caption: capacity - booked + ' open spots',
+        value: data.occupancy === null ? '—' : data.occupancy + '%',
+        caption: data.openSpots + ' open spots',
       },
     ] as const;
   });
   readonly chart = computed(() => {
-    const data = attendance(this.days(), this.checkins.recent());
+    const data = this.overview.data()?.attendance ?? [];
     const limit = Math.ceil(Math.max(...data.flatMap((d) => [d.count, d.prior])) / 4) * 4 || 4;
     return {
       data,
@@ -77,9 +103,6 @@ export class Dashboard {
       ),
     };
   });
-  membership(id: string) {
-    return this.members().find((member) => member.id === id)?.planName || '—';
-  }
   async addMember() {
     const { AddMemberDialog } =
       await import('../../../members/components/add-member-dialog/add-member-dialog');
