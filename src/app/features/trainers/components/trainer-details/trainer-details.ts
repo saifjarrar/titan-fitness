@@ -44,17 +44,9 @@ export class TrainerDetails {
     });
   }
 
-  readonly duplicate = signal(false);
   save() {
     const email = this.email().trim().toLowerCase();
-    if (
-      this.service
-        .records()
-        .some((record) => record.id !== this.id && record.email.toLowerCase() === email)
-    ) {
-      this.duplicate.set(true);
-      return;
-    }
+
     if (this.isView()) return;
     const trainer = {
       name: this.name().trim(),
