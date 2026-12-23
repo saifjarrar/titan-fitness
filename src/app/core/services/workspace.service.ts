@@ -1,4 +1,4 @@
-import { of } from 'rxjs';
+import { forkJoin } from 'rxjs';
 import { CheckInService } from '../../features/dashboard/services/checkin.service';
 import { Injectable, computed, inject } from '@angular/core';
 import { MemberService } from '../../features/members/services/member.service';
@@ -14,7 +14,9 @@ export class WorkspaceService {
   private readonly visits = inject(CheckInService);
 
   load() {
-    return of(true);
+    return forkJoin([
+      this.plans.load(),
+    ]);
   }
 
   readonly reminders = computed(() => [
