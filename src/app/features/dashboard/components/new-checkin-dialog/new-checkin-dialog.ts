@@ -1,8 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { memberOptions, apiQuery } from '../../../../core/services/api-query';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { CheckInService } from '../../services/checkin.service';
-import { MemberService } from '../../../members/services/member.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { localDate, localTime } from '../../../../shared/utils/local-date';
 import { ValidateFormDirective } from '../../../../shared/directives/validate-form.directive';
@@ -16,11 +16,9 @@ import { ValidateFormDirective } from '../../../../shared/directives/validate-fo
 export class NewCheckinDialog {
   readonly ref = inject(MatDialogRef<NewCheckinDialog>);
   private readonly checkins = inject(CheckInService);
-  private readonly members = inject(MemberService);
+  readonly options = memberOptions();
   private readonly toast = inject(ToastService);
-  readonly activeMembers = computed(() =>
-    this.members.records().filter((m) => m.status === 'Active'),
-  );
+  readonly activeMembers = this.options.data;
   readonly today = localDate();
   readonly memberId = signal('');
   readonly date = signal(this.today);
@@ -35,12 +33,7 @@ export class NewCheckinDialog {
       time = this.time();
     if (new Date(date + 'T' + time) > new Date())
       return this.error.set('A visit cannot be in the future. Check the date and time.');
-    if (
-      this.checkins
-        .recent()
-        .some((v) => v.memberId === member.id && v.date === date && v.time === time)
-    )
-      return this.error.set('This member already checked in at that time.');
+
     this.checkins
       .create({
         memberId: member.id,
