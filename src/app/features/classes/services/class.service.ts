@@ -2,13 +2,21 @@ import { Injectable, signal } from '@angular/core';
 import { of } from 'rxjs';
 import { updateById } from '../../../shared/utils/collection';
 import { FitnessClass } from '../models/fitness-class.model';
+import { localDate } from '../../../shared/utils/local-date';
 import classesData from '../../../../assets/data/classes.json';
+
+function demoDate(offset: number) {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  return localDate(date);
+}
 
 @Injectable({ providedIn: 'root' })
 export class ClassService {
   data = signal<FitnessClass[]>(
-    classesData.map((fitnessClass) => ({
+    classesData.map(({ dayOffset, ...fitnessClass }) => ({
       ...fitnessClass,
+      date: demoDate(dayOffset),
       status: fitnessClass.status as FitnessClass['status'],
     })),
   );
@@ -43,6 +51,15 @@ export class ClassService {
   }
 
   update(id: string, changes: Partial<FitnessClass>) {
+    const session = this.data().find((item) => item.id === id);
+    if (
+      session &&
+      changes.capacity !== undefined &&
+      (session.status === 'Full' || session.status === 'Upcoming')
+    ) {
+      const status = changes.capacity <= session.enrolled ? 'Full' : 'Upcoming';
+      return updateById(this.data, id, { ...changes, status });
+    }
     return updateById(this.data, id, changes);
   }
 }
