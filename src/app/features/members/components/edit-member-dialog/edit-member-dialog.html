@@ -71,21 +71,6 @@
         <option value="Uptown Branch">Uptown Branch</option>
       </select>
     </div>
-
-    <div class="field">
-      <label for="edit-member-dialog-status">Status *</label
-      ><select
-        id="edit-member-dialog-status"
-        required
-        class="input"
-        [ngModel]="status()"
-        (ngModelChange)="status.set($event)"
-      >
-        <option value="Active">Active</option>
-        <option value="Frozen">Frozen</option>
-        <option value="Expired">Expired</option>
-      </select>
-    </div>
   </div>
 
   <div class="actions">
