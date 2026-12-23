@@ -79,7 +79,7 @@
                 m.status === 'Active' &&
                 !m.freeze &&
                 m.freezesUsed < m.maxFreezes &&
-                canFreeze(m.planName)
+                m.maxFreezeDays > 0
               ) {
                 <a class="link" [routerLink]="['/members', m.id, 'freeze']"> Freeze </a>
               }
