@@ -1,20 +1,21 @@
 import { localDate } from '../../../shared/utils/local-date';
 import { CheckIn } from './check-in.model';
 
-// Sample daily totals before the demo session. Today is calculated only from visits.
-const history = [4, 5, 4, 6, 3, 2, 5, 6, 4, 7, 6, 4, 2, 3, 5, 3, 5, 4, 2, 3, 2, 3, 6, 4, 7, 5, 8];
 export function attendance(days: number, visits: CheckIn[]) {
   const today = new Date();
+  const totals = new Map<string, number>();
+  for (const visit of visits) totals.set(visit.date, (totals.get(visit.date) ?? 0) + 1);
   return Array.from({ length: days }, (_, index) => {
     const offset = days - index - 1;
     const day = new Date(today);
     day.setDate(today.getDate() - offset);
     const date = localDate(day);
-    const extra = visits.filter((visit) => visit.date === date).length;
+    day.setDate(day.getDate() - days);
+    const priorDate = localDate(day);
     return {
       date,
-      count: (offset ? (history.at(-offset) ?? 0) : 0) + extra,
-      prior: history.at(-offset - days) ?? 0,
+      count: totals.get(date) ?? 0,
+      prior: totals.get(priorDate) ?? 0,
     };
   });
 }
