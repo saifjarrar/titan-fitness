@@ -25,7 +25,6 @@ export class EditMemberDialog {
   phone = signal(this.data.member.phone);
   address = signal(this.data.member.address);
   branch = signal(this.data.member.branch);
-  status = signal<Member['status']>(this.data.member.status);
 
   readonly duplicate = signal(false);
   save() {
@@ -45,7 +44,6 @@ export class EditMemberDialog {
         phone: this.phone(),
         address: this.address(),
         branch: this.branch(),
-        status: this.status(),
       })
       .subscribe(() => {
         this.toast.show('Profile updated successfully.');
