@@ -4,6 +4,7 @@ import { describeError, RequestState } from './portal.interceptor';
 
 interface Session {
   email: string | null;
+  isOwner: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
