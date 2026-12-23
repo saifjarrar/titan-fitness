@@ -1,6 +1,5 @@
-import { Injectable, signal, computed } from '@angular/core';
-import { switchMap } from 'rxjs';
-import { paginate } from '../../../shared/utils/collection';
+import { Injectable, signal } from '@angular/core';
+import { apiQuery } from '../../../core/services/api-query';
 import { Member } from '../models/member.model';
 import { ApiList } from '../../../core/models/api-list.model';
 import { ApiCollection } from '../../../core/services/api-collection';
@@ -26,19 +25,20 @@ export class MemberService extends ApiCollection<Member> {
     this.page.set(1);
   }
 
-  readonly results = computed<ApiList<Member>>(() => {
-    const search = this.search().toLowerCase().trim();
-    const filtered = this.records().filter(
-      (member) =>
-        (!search ||
-          member.name.toLowerCase().includes(search) ||
-          member.id.toLowerCase().includes(search)) &&
-        (!this.branch() || member.branch === this.branch()) &&
-        (!this.status() || member.status === this.status()),
+  directory() {
+    return apiQuery<ApiList<Member>>(
+      this.url,
+      () => ({
+        page: this.page(),
+        pageSize: this.pageSize(),
+        search: this.search().trim(),
+        branch: this.branch(),
+        status: this.status(),
+      }),
+      { items: [], total: 0 },
+      ['members', 'check-ins', 'plans'],
     );
-
-    return paginate(filtered, this.page(), this.pageSize());
-  });
+  }
 
   get(id: string) {
     return this.fetch(id);
@@ -50,8 +50,6 @@ export class MemberService extends ApiCollection<Member> {
     return this.save(input, id);
   }
   freeze(id: string, input: NonNullable<Member['freeze']>) {
-    return this.http
-      .post<void>(this.url + '/' + encodeURIComponent(id) + '/freezes', input)
-      .pipe(switchMap(() => this.get(id)));
+    return this.http.post<void>(this.url + '/' + encodeURIComponent(id) + '/freezes', input);
   }
 }
