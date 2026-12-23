@@ -1,1 +1,15 @@
-<div class="pagination">@for(p of pages();track p){<button class="page-btn" [class.current]="p===page()" (click)="pageChange.emit(p)">{{p}}</button>}</div>
+@if (total() > pageSize()) {
+  <nav class="pagination" aria-label="Pages">
+    @for (p of pages(); track p) {
+      <button
+        class="page-btn"
+        [class.current]="p === page()"
+        [attr.aria-current]="p === page() ? 'page' : null"
+        [attr.aria-label]="'Page ' + p"
+        (click)="pageChange.emit(p)"
+      >
+        {{ p }}
+      </button>
+    }
+  </nav>
+}
