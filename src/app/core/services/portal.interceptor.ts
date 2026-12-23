@@ -1,10 +1,11 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { EMPTY, catchError, finalize, throwError } from 'rxjs';
+import { EMPTY, catchError, finalize, tap, throwError } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class RequestState {
   readonly message = signal('');
+  readonly versions = signal<Record<string, number>>({});
   readonly saving = signal(false);
 }
 
@@ -29,6 +30,12 @@ export const portalInterceptor: HttpInterceptorFn = (request, next) => {
     state.message.set('');
   }
   return next(request.clone({ setHeaders: { 'X-Titan-Client': 'portal' } })).pipe(
+    tap((event) => {
+      if (write && event instanceof HttpResponse && !session) {
+        const key = request.url.split('/')[2];
+        state.versions.update((old) => ({ ...old, [key]: (old[key] ?? 0) + 1 }));
+      }
+    }),
     catchError((error: HttpErrorResponse) => {
       if (!session && error.status === 401) {
         location.reload();
