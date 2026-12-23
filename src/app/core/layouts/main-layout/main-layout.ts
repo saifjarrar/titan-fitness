@@ -1,12 +1,4 @@
-import {
-  Component,
-  HostListener,
-  computed,
-  inject,
-  signal,
-  viewChild,
-  ElementRef,
-} from '@angular/core';
+import { Component, HostListener, inject, signal, viewChild, ElementRef } from '@angular/core';
 import { SessionService } from '../../services/session.service';
 import { RouterLink, RouterLinkActive, RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
@@ -24,7 +16,6 @@ import { WorkspaceService } from '../../services/workspace.service';
 })
 export class MainLayoutComponent {
   readonly auth = inject(SessionService);
-  readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
   readonly navigation = [
     { path: 'dashboard', text: 'Dashboard' },
     { path: 'members', text: 'Members' },
@@ -40,20 +31,13 @@ export class MainLayoutComponent {
   readonly collapsed = signal(false);
   readonly mobile = signal(matchMedia('(max-width: 1024px)').matches);
   readonly noticesOpen = signal(false);
-  readonly query = signal('');
+  readonly query = this.workspace.query;
   readonly selected = signal(0);
-  readonly results = computed(() => this.workspace.lookup(this.query()));
+  readonly results = this.workspace.search.data;
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private readonly navToggle = viewChild.required<ElementRef<HTMLButtonElement>>('navToggle');
   private readonly closeButton = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton');
-  load() {
-    this.state.set('loading');
-    this.workspace
-      .load()
-      .subscribe({ next: () => this.state.set('ready'), error: () => this.state.set('failed') });
-  }
   constructor() {
-    this.load();
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
@@ -107,7 +91,7 @@ export class MainLayoutComponent {
   choose() {
     const item = this.results()[this.selected()];
     if (item) {
-      void this.router.navigate(item.link);
+      void this.router.navigate(item.linkPath);
       this.dismiss();
     }
   }
