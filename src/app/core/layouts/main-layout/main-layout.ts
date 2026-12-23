@@ -7,6 +7,7 @@ import {
   viewChild,
   ElementRef,
 } from '@angular/core';
+import { SessionService } from '../../services/session.service';
 import { RouterLink, RouterLinkActive, RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -22,6 +23,8 @@ import { WorkspaceService } from '../../services/workspace.service';
   styleUrl: './main-layout.css',
 })
 export class MainLayoutComponent {
+  readonly auth = inject(SessionService);
+  readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
   readonly navigation = [
     { path: 'dashboard', text: 'Dashboard' },
     { path: 'members', text: 'Members' },
@@ -43,7 +46,14 @@ export class MainLayoutComponent {
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private readonly navToggle = viewChild.required<ElementRef<HTMLButtonElement>>('navToggle');
   private readonly closeButton = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton');
+  load() {
+    this.state.set('loading');
+    this.workspace
+      .load()
+      .subscribe({ next: () => this.state.set('ready'), error: () => this.state.set('failed') });
+  }
   constructor() {
+    this.load();
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
@@ -100,6 +110,12 @@ export class MainLayoutComponent {
       void this.router.navigate(item.link);
       this.dismiss();
     }
+  }
+  async manageAccess() {
+    this.dismiss();
+    const { ManagerAccess } =
+      await import('../../../features/access/manager-access/manager-access');
+    this.dialog.open(ManagerAccess, { width: '440px', ariaLabel: 'Manager access' });
   }
   async openCheckin() {
     this.dismiss();
