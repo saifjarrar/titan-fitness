@@ -4,9 +4,8 @@ import { ValidateFormDirective } from '../../../../shared/directives/validate-fo
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { ClassService } from '../../services/class.service';
+import { ClassService, ClassInput } from '../../services/class.service';
 import { ToastService } from '../../../../shared/services/toast.service';
-import { FitnessClass } from '../../models/fitness-class.model';
 
 @Component({
   standalone: true,
@@ -42,7 +41,7 @@ export class ClassDetails {
 
   readonly scheduleError = signal('');
   private originalStart = '';
-  readonly hasTrainer = computed(() => this.trainers().some((t) => t.name === this.trainer()));
+  readonly hasTrainer = computed(() => this.trainers().some((t) => t.id === this.trainer()));
   constructor() {
     if (this.id) {
       this.service.get(this.id).subscribe((fitnessClass) => {
@@ -54,7 +53,7 @@ export class ClassDetails {
 
         this.name.set(fitnessClass.name);
         this.branch.set(fitnessClass.branch);
-        this.trainer.set(fitnessClass.trainer);
+        this.trainer.set(fitnessClass.trainerId ?? '');
         this.studio.set(fitnessClass.studio);
         this.date.set(fitnessClass.date);
         this.startTime.set(toTimeInput(fitnessClass.startTime));
@@ -74,10 +73,10 @@ export class ClassDetails {
       this.scheduleError.set('Choose a future date and start time.');
       return;
     }
-    const fitnessClass: Partial<FitnessClass> = {
+    const fitnessClass: ClassInput = {
       name: this.name().trim(),
       branch: this.branch(),
-      trainer: this.trainer(),
+      trainerId: this.trainer(),
       studio: this.studio().trim(),
       date: this.date(),
       startTime: this.startTime(),
