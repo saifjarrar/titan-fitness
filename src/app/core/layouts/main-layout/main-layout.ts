@@ -95,11 +95,16 @@ export class MainLayoutComponent {
       this.dismiss();
     }
   }
-  async manageAccess() {
+  async manageAccess(accounts = false) {
     this.dismiss();
     const { ManagerAccess } =
       await import('../../../features/access/manager-access/manager-access');
-    this.dialog.open(ManagerAccess, { width: '440px', ariaLabel: 'Manager access' });
+    this.dialog.open(ManagerAccess, {
+      width: '560px',
+      maxHeight: '92dvh',
+      data: accounts,
+      ariaLabel: 'Profile and account access',
+    });
   }
   async openCheckin() {
     this.dismiss();
