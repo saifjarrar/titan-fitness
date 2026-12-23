@@ -56,11 +56,17 @@
       >
     </nav>
     <div class="side-end">
-      <div class="demo" title="Demo data resets on refresh">
-        <app-icon name="info" [size]="17" /><span
-          >Demo workspace<small>Changes reset on refresh</small></span
-        >
-      </div>
+      <button
+        class="account"
+        (click)="manageAccess()"
+        aria-label="Manager access"
+        title="Manager access"
+      >
+        <app-icon name="members" /><span>Manager access</span>
+      </button>
+      <button class="account" (click)="auth.logout()" aria-label="Sign out" title="Sign out">
+        <app-icon name="arrow" /><span>Sign out</span>
+      </button>
       <button
         class="shrink"
         (click)="collapsed.set(!collapsed())"
@@ -144,12 +150,32 @@
           </div>
         }
       </div>
-      <div class="person">
-        <span class="avatar">AM</span>
-        <div>Alex Morgan<small>Gym manager</small></div>
-      </div>
+      <button
+        type="button"
+        class="person"
+        (click)="manageAccess()"
+        title="Manager access"
+        aria-label="Manager access"
+      >
+        <span class="avatar">{{ auth.session()?.email?.slice(0, 2)?.toUpperCase() }}</span>
+        <div class="identity">{{ auth.session()?.email }}<small>Gym manager</small></div>
+      </button>
     </header>
-    <main><router-outlet /></main>
+    <main>
+      @switch (state()) {
+        @case ('ready') {
+          <router-outlet />
+        }
+        @case ('loading') {
+          <p class="empty" role="status">Loading gym records…</p>
+        }
+        @case ('failed') {
+          <div class="empty" role="alert">
+            Could not load gym records. <button class="link" (click)="load()">Try again</button>
+          </div>
+        }
+      }
+    </main>
   </div>
 </div>
 <div role="status" aria-live="polite">
