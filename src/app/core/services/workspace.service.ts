@@ -18,6 +18,7 @@ export class WorkspaceService {
       this.members.load(),
       this.trainers.load(),
       this.plans.load(),
+      this.visits.load(),
     ]);
   }
 
