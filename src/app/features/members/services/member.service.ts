@@ -1,4 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
+import { switchMap } from 'rxjs';
 import { paginate } from '../../../shared/utils/collection';
 import { Member } from '../models/member.model';
 import { ApiList } from '../../../core/models/api-list.model';
@@ -45,7 +46,12 @@ export class MemberService extends ApiCollection<Member> {
   create(input: Pick<Member, 'name' | 'branch' | 'email'> & { planId: string }) {
     return this.save(input);
   }
-  update(id: string, input: Partial<Member>) {
+  update(id: string, input: Pick<Member, 'name' | 'branch' | 'email' | 'address' | 'phone'>) {
     return this.save(input, id);
+  }
+  freeze(id: string, input: NonNullable<Member['freeze']>) {
+    return this.http
+      .post<void>(this.url + '/' + encodeURIComponent(id) + '/freezes', input)
+      .pipe(switchMap(() => this.get(id)));
   }
 }
