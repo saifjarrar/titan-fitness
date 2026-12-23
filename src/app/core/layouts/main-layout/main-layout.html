@@ -111,17 +111,25 @@
         <kbd>Ctrl K</kbd>
         @if (query().trim()) {
           <div class="pop" id="matches" role="listbox">
-            @for (item of results(); track item.link; let i = $index) {
+            @for (item of results(); track item.linkPath; let i = $index) {
               <a
                 [id]="'result-' + i"
                 role="option"
                 [attr.aria-selected]="selected() === i"
-                [routerLink]="item.link"
+                [routerLink]="item.linkPath"
                 (click)="dismiss()"
                 >{{ item.label }}<small>{{ item.detail }}</small></a
               >
             } @empty {
-              <p role="status">No matching records</p>
+              <p role="status">
+                {{
+                  workspace.search.loading()
+                    ? 'Searching…'
+                    : workspace.search.error() ||
+                      'No matching
+            records'
+                }}
+              </p>
             }
           </div>
         }
@@ -133,19 +141,27 @@
           (click)="noticesOpen.set(!noticesOpen())"
         >
           <app-icon name="bell" [size]="21" />
-          @if (workspace.reminders().length) {
+          @if (workspace.reminders.data().length) {
             <i></i>
           }
         </button>
         @if (noticesOpen()) {
           <div class="pop">
             <b>Needs attention</b>
-            @for (item of workspace.reminders(); track item.link) {
-              <a [routerLink]="item.link" (click)="dismiss()"
+            @for (item of workspace.reminders.data(); track item.linkPath) {
+              <a [routerLink]="item.linkPath" (click)="dismiss()"
                 >{{ item.label }}<small>{{ item.detail }}</small></a
               >
             } @empty {
-              <p>You're all caught up.</p>
+              <p>
+                {{
+                  workspace.reminders.loading()
+                    ? 'Loading…'
+                    : workspace.reminders.error() ||
+                      "You're
+            all caught up."
+                }}
+              </p>
             }
           </div>
         }
@@ -162,19 +178,7 @@
       </button>
     </header>
     <main>
-      @switch (state()) {
-        @case ('ready') {
-          <router-outlet />
-        }
-        @case ('loading') {
-          <p class="empty" role="status">Loading gym records…</p>
-        }
-        @case ('failed') {
-          <div class="empty" role="alert">
-            Could not load gym records. <button class="link" (click)="load()">Try again</button>
-          </div>
-        }
-      }
+      <router-outlet />
     </main>
   </div>
 </div>
