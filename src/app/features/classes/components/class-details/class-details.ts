@@ -1,4 +1,5 @@
-import { TrainerService } from '../../../trainers/services/trainer.service';
+import { apiQuery } from '../../../../core/services/api-query';
+import { Trainer } from '../../../trainers/models/trainer.model';
 import { localDate } from '../../../../shared/utils/local-date';
 import { ValidateFormDirective } from '../../../../shared/directives/validate-form.directive';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -26,7 +27,12 @@ export class ClassDetails {
 
   isView = computed(() => !!this.id && !this.route.snapshot.url.some((s) => s.path === 'edit'));
 
-  readonly trainers = inject(TrainerService).records;
+  readonly options = apiQuery<Pick<Trainer, 'id' | 'name' | 'specialty' | 'branch' | 'isActive'>[]>(
+    '/api/options/trainers',
+    () => ({}),
+    [],
+  );
+  readonly trainers = this.options.data;
   readonly minimumCapacity = signal(1);
   readonly today = localDate();
   name = signal('');
