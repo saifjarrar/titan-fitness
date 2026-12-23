@@ -6,29 +6,43 @@
     </div>
     <a class="btn" routerLink="/classes">Class schedule</a>
   </div>
-  <div class="grid">
-    @for (c of classes(); track c.id) {
-      <section class="card section-card">
-        <span class="badge" [class.active]="!booking.unavailable(c)">{{
-          booking.unavailable(c) || 'Available'
-        }}</span>
-        <h2>{{ c.name }}</h2>
-        <p class="muted">{{ c.trainer }} · {{ c.branch }}</p>
-        <div class="row">
-          <b>{{ c.date | date: 'MMM d' }} · {{ c.startTime }}</b
-          ><span>{{ c.duration }} min</span>
-        </div>
-        <div class="row">
-          <span>{{ c.capacity - c.enrolled }} spots left</span>
-          @if (booking.unavailable(c)) {
-            <a class="link" [routerLink]="['/classes', c.id]">View details</a>
-          } @else {
-            <a class="btn primary" [routerLink]="['/classes', c.id, 'book']">Book session</a>
-          }
-        </div>
-      </section>
-    } @empty {
-      <p class="empty">No classes have been scheduled.</p>
-    }
-  </div>
+  @if (schedule.loading()) {
+    <p class="empty" role="status">Loading classes…</p>
+  } @else if (schedule.error()) {
+    <p class="empty" role="alert">
+      {{ schedule.error() }} <button class="link" (click)="schedule.retry()">Retry</button>
+    </p>
+  } @else {
+    <div class="grid">
+      @for (c of classes(); track c.id) {
+        <section class="card section-card">
+          <span class="badge" [class.active]="!booking.unavailable(c)">{{
+            booking.unavailable(c) || 'Available'
+          }}</span>
+          <h2>{{ c.name }}</h2>
+          <p class="muted">{{ c.trainer }} · {{ c.branch }}</p>
+          <div class="row">
+            <b>{{ c.date | date: 'MMM d' }} · {{ c.startTime }}</b
+            ><span>{{ c.duration }} min</span>
+          </div>
+          <div class="row">
+            <span>{{ c.capacity - c.enrolled }} spots left</span>
+            @if (booking.unavailable(c)) {
+              <a class="link" [routerLink]="['/classes', c.id]">View details</a>
+            } @else {
+              <a class="btn primary" [routerLink]="['/classes', c.id, 'book']">Book session</a>
+            }
+          </div>
+        </section>
+      } @empty {
+        <p class="empty">No classes have been scheduled.</p>
+      }
+    </div>
+    <app-paginator
+      [page]="schedule.page()"
+      [pageSize]="12"
+      [total]="schedule.data().total"
+      (pageChange)="schedule.page.set($event)"
+    />
+  }
 </div>
