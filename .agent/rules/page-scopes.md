@@ -1,6 +1,8 @@
 # Angular page boundaries
 
-Trace each route in `src/app/features/*/*.routes.ts` to its component. Group the component's TypeScript, template, styles, relevant service and model changes, fixtures and tests in one commit for that page.
+Each commit must change exactly one file. Write a clear subject describing the action and its purpose. Commit related files separately, even for the same page. Use the table to choose a message scope.
+
+Trace each route in `src/app/features/*/*.routes.ts` to its component. Commit TypeScript, HTML, CSS, service, model and test files separately.
 
 | Route | Commit scope |
 | --- | --- |
