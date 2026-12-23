@@ -3,7 +3,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MemberService } from '../../services/member.service';
-import { PlanService } from '../../../plans/services/plan.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { ValidateFormDirective } from '../../../../shared/directives/validate-form.directive';
 import { localDate } from '../../../../shared/utils/local-date';
@@ -18,7 +17,6 @@ export class FreezeMembership {
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
   private readonly router = inject(Router);
   private readonly service = inject(MemberService);
-  private readonly plans = inject(PlanService);
   private readonly toast = inject(ToastService);
   readonly member = computed(() => this.service.records().find((m) => m.id === this.id));
   readonly today = localDate();
@@ -26,9 +24,7 @@ export class FreezeMembership {
   readonly days = signal<number | null>(null);
   readonly reason = signal('');
   readonly notes = signal('');
-  readonly limit = computed(
-    () => this.plans.records().find((p) => p.name === this.member()?.planName)?.maxFreezeDays ?? 0,
-  );
+  readonly limit = computed(() => this.member()?.maxFreezeDays ?? 0);
   readonly eligible = computed(() => {
     const member = this.member();
     return (
@@ -62,16 +58,11 @@ export class FreezeMembership {
     )
       return;
     this.service
-      .update(member.id, {
-        status: startDate === this.today ? 'Frozen' : 'Active',
-        freezesUsed: member.freezesUsed + 1,
-        planEndDate: end,
-        freeze: {
-          startDate,
-          days: this.days()!,
-          reason: this.reason(),
-          notes: this.notes().trim(),
-        },
+      .freeze(member.id, {
+        startDate,
+        days: this.days()!,
+        reason: this.reason(),
+        notes: this.notes().trim(),
       })
       .subscribe(() => {
         this.toast.show('Freeze saved for ' + member.name + '.');
