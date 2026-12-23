@@ -8,7 +8,7 @@ Always use the [code-review skill](skills/code-review/SKILL.md) when writing, ch
 
 ## Commits and GitHub
 
-Follow the [GitHub push skill](skills/github-push/SKILL.md) and [page boundaries](rules/page-scopes.md) when preparing, creating or publishing commits. Never combine different pages in one commit. Push only when the user requests publication.
+Follow the [GitHub push skill](skills/github-push/SKILL.md) and [page boundaries](rules/page-scopes.md) when preparing, creating or publishing commits. Each commit must change exactly one file. Write a clear subject describing the action and its purpose. Commit related files separately, even for the same page. Push only when the user requests publication.
 
 ## Agent resources
 
