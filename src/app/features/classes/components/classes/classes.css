@@ -1,1 +1,80 @@
-/* Component-specific styles. */
+.toolbar > * {
+  width: auto;
+}
+.panel-heading {
+  padding-bottom: 18px;
+  flex-wrap: wrap;
+}
+.panel-heading span {
+  font-size: 13px;
+}
+article {
+  display: grid;
+  grid-template-columns: 75px minmax(150px, 1fr) 85px 108px 150px;
+  gap: 14px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding: 21px 0;
+}
+article:last-child {
+  padding-bottom: 0;
+}
+small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 12px;
+}
+.what a,
+.when b {
+  font-size: 15px;
+  font-weight: 650;
+}
+.what a:hover {
+  text-decoration: underline;
+}
+.when {
+  border-right: 1px solid var(--border);
+}
+.actions {
+  justify-content: end;
+  gap: 6px;
+}
+.btn {
+  padding-inline: 13px;
+}
+@media (max-width: 1150px) {
+  article {
+    grid-template-columns: 75px 1fr auto;
+  }
+  .actions {
+    grid-column: 2/-1;
+  }
+  .what {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 620px) {
+  article {
+    grid-template-columns: 1fr 1fr;
+  }
+  .when {
+    border: none;
+  }
+  .what {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  .actions {
+    grid-column: auto;
+  }
+  .toolbar > * {
+    flex: 1;
+  }
+  .actions .btn {
+    padding: 8px;
+  }
+  .toolbar .input {
+    min-width: 150px;
+  }
+}
