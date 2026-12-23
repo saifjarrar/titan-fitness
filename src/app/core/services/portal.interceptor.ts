@@ -41,7 +41,13 @@ export const portalInterceptor: HttpInterceptorFn = (request, next) => {
         location.reload();
         return EMPTY;
       }
-      if (session || !write) return throwError(() => error);
+      if (
+        session ||
+        !write ||
+        request.url.startsWith('/api/accounts/') ||
+        request.url === '/api/invitations'
+      )
+        return throwError(() => error);
       state.message.set(describeError(error));
       return EMPTY;
     }),
