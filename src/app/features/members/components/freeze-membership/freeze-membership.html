@@ -1,96 +1,104 @@
-<div class="page">
-  @if (member(); as m) {
-    <div class="page-header">
-      <div>
-        <a class="link" [routerLink]="['/members', m.id]">← Member profile</a>
-        <h1 class="page-title">Freeze membership</h1>
-        <p class="page-subtitle">{{ m.name }} · {{ m.id }} · {{ m.planName }}</p>
+@if (record.loading()) {
+  <p role="status">Loading membership…</p>
+} @else if (record.error()) {
+  <p role="alert">
+    {{ record.error() }} <button type="button" class="link" (click)="record.retry()">Retry</button>
+  </p>
+} @else {
+  <div class="page">
+    @if (member(); as m) {
+      <div class="page-header">
+        <div>
+          <a class="link" [routerLink]="['/members', m.id]">← Member profile</a>
+          <h1 class="page-title">Freeze membership</h1>
+          <p class="page-subtitle">{{ m.name }} · {{ m.id }} · {{ m.planName }}</p>
+        </div>
       </div>
-    </div>
-    @if (eligible()) {
-      <form appValidate ngNoForm (validSubmit)="confirm()" class="two-col">
-        <section class="card section-card">
-          <h2 class="section-title">Freeze details</h2>
-          <p class="muted">Choose a start date within the current membership.</p>
-          <div class="form-grid">
-            <div class="field">
-              <label for="start">Start date *</label
-              ><input
-                id="start"
-                class="input"
-                type="date"
-                required
-                [min]="today"
-                [max]="m.planEndDate"
-                [ngModel]="startDate()"
-                (ngModelChange)="startDate.set($event)"
-              />
+      @if (eligible()) {
+        <form appValidate ngNoForm (validSubmit)="confirm()" class="two-col">
+          <section class="card section-card">
+            <h2 class="section-title">Freeze details</h2>
+            <p class="muted">Choose a start date within the current membership.</p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="start">Start date *</label
+                ><input
+                  id="start"
+                  class="input"
+                  type="date"
+                  required
+                  [min]="today"
+                  [max]="m.planEndDate"
+                  [ngModel]="startDate()"
+                  (ngModelChange)="startDate.set($event)"
+                />
+              </div>
+              <div class="field">
+                <label for="days">Duration in days *</label
+                ><input
+                  type="number"
+                  required
+                  min="1"
+                  [max]="limit()"
+                  id="days"
+                  class="input"
+                  [ngModel]="days()"
+                  (ngModelChange)="days.set($event)"
+                /><small class="muted">Up to {{ limit() }} days for this plan</small>
+              </div>
+              <div class="field full">
+                <label for="reason">Reason *</label
+                ><select
+                  id="reason"
+                  required
+                  class="select"
+                  [ngModel]="reason()"
+                  (ngModelChange)="reason.set($event)"
+                >
+                  <option value="">Select a reason</option>
+                  <option>Extended travel</option>
+                  <option>Medical</option>
+                  <option>Injury</option>
+                  <option>Financial</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="notes">Notes (optional)</label
+                ><textarea
+                  id="notes"
+                  class="textarea"
+                  maxlength="500"
+                  [ngModel]="notes()"
+                  (ngModelChange)="notes.set($event)"
+                ></textarea>
+              </div>
             </div>
-            <div class="field">
-              <label for="days">Duration in days *</label
-              ><input
-                type="number"
-                required
-                min="1"
-                [max]="limit()"
-                id="days"
-                class="input"
-                [ngModel]="days()"
-                (ngModelChange)="days.set($event)"
-              /><small class="muted">Up to {{ limit() }} days for this plan</small>
+          </section>
+          <aside class="card section-card">
+            <h2 class="section-title">Review changes</h2>
+            <div class="row">
+              Current end date<b>{{ m.planEndDate | date }}</b>
             </div>
-            <div class="field full">
-              <label for="reason">Reason *</label
-              ><select
-                id="reason"
-                required
-                class="select"
-                [ngModel]="reason()"
-                (ngModelChange)="reason.set($event)"
-              >
-                <option value="">Select a reason</option>
-                <option>Extended travel</option>
-                <option>Medical</option>
-                <option>Injury</option>
-                <option>Financial</option>
-                <option>Other</option>
-              </select>
+            <div class="row">
+              New end date<b>{{ newEndDate() ? (newEndDate() | date) : '—' }}</b>
             </div>
-            <div class="field full">
-              <label for="notes">Notes (optional)</label
-              ><textarea
-                id="notes"
-                class="textarea"
-                maxlength="500"
-                [ngModel]="notes()"
-                (ngModelChange)="notes.set($event)"
-              ></textarea>
+            <div class="row">
+              Freezes remaining after this<b>{{ m.maxFreezes - m.freezesUsed - 1 }}</b>
             </div>
-          </div>
-        </section>
-        <aside class="card section-card">
-          <h2 class="section-title">Review changes</h2>
-          <div class="row">
-            Current end date<b>{{ m.planEndDate | date }}</b>
-          </div>
-          <div class="row">
-            New end date<b>{{ newEndDate() ? (newEndDate() | date) : '—' }}</b>
-          </div>
-          <div class="row">
-            Freezes remaining after this<b>{{ m.maxFreezes - m.freezesUsed - 1 }}</b>
-          </div>
-          <div class="actions">
-            <a class="btn" [routerLink]="['/members', m.id]">Cancel</a
-            ><button class="btn primary" type="submit">Confirm freeze</button>
-          </div>
-        </aside>
-      </form>
+            <div class="actions">
+              <a class="btn" [routerLink]="['/members', m.id]">Cancel</a
+              ><button class="btn primary" type="submit">Confirm freeze</button>
+            </div>
+          </aside>
+        </form>
+      } @else {
+        <p class="card section-card">
+          This membership is inactive, already has a freeze or has no freeze allowance left.
+        </p>
+      }
     } @else {
-      <p class="card section-card">
-        This membership is inactive, already has a freeze or has no freeze allowance left.
-      </p>
+      <p class="empty">Member not found.</p>
     }
-  } @else {
-    <p class="empty">Member not found.</p>
-  }
-</div>
+  </div>
+}
