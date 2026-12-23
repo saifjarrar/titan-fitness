@@ -5,14 +5,14 @@
     "branch": "Downtown Branch",
     "trainer": "Sarah Jenkins",
     "studio": "Studio A",
-    "date": "2023-10-27",
-    "startTime": "06:00 AM",
+    "startTime": "06:00",
     "capacity": 30,
     "duration": 45,
     "status": "Full",
     "description": "",
-    "enrolled": 28,
-    "waitlist": 3
+    "enrolled": 30,
+    "waitlist": 3,
+    "dayOffset": 0
   },
   {
     "id": "c2",
@@ -20,14 +20,14 @@
     "branch": "Downtown Branch",
     "trainer": "Marcus Lee",
     "studio": "Zen Room",
-    "date": "2023-10-27",
-    "startTime": "08:00 AM",
+    "startTime": "08:00",
     "capacity": 20,
     "duration": 60,
     "status": "Active",
     "description": "",
     "enrolled": 15,
-    "waitlist": 0
+    "waitlist": 0,
+    "dayOffset": 0
   },
   {
     "id": "c3",
@@ -35,14 +35,14 @@
     "branch": "Downtown Branch",
     "trainer": "Elena Rodriguez",
     "studio": "Cycle Studio",
-    "date": "2023-10-27",
-    "startTime": "12:00 PM",
+    "startTime": "12:00",
     "capacity": 40,
     "duration": 45,
     "status": "Full",
     "description": "",
     "enrolled": 40,
-    "waitlist": 3
+    "waitlist": 3,
+    "dayOffset": 0
   },
   {
     "id": "c4",
@@ -50,13 +50,43 @@
     "branch": "Uptown Branch",
     "trainer": "Mike T.",
     "studio": "Studio B",
-    "date": "2023-10-27",
-    "startTime": "10:30 AM",
+    "startTime": "10:30",
     "capacity": 20,
     "duration": 45,
     "status": "Upcoming",
     "description": "",
     "enrolled": 15,
-    "waitlist": 0
+    "waitlist": 0,
+    "dayOffset": 0
+  },
+  {
+    "id": "c5",
+    "name": "HIIT Core Blast",
+    "branch": "Downtown Branch",
+    "trainer": "Sarah Jenkins",
+    "studio": "Studio A",
+    "startTime": "09:00",
+    "capacity": 30,
+    "duration": 45,
+    "status": "Upcoming",
+    "description": "",
+    "enrolled": 0,
+    "waitlist": 0,
+    "dayOffset": 1
+  },
+  {
+    "id": "c6",
+    "name": "Vinyasa Flow Yoga",
+    "branch": "Downtown Branch",
+    "trainer": "Marcus Lee",
+    "studio": "Zen Room",
+    "startTime": "18:30",
+    "capacity": 20,
+    "duration": 60,
+    "status": "Upcoming",
+    "description": "",
+    "enrolled": 0,
+    "waitlist": 0,
+    "dayOffset": 1
   }
 ]
