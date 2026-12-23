@@ -1,57 +1,98 @@
-<div class="page form-page">
-  <a class="link" routerLink="/classes/book-session-member">← All sessions</a>
-  <h1 class="page-title">Book session</h1>
-  @if (session(); as c) {
-    <section class="card section-card">
-      <h2>{{ c.name }}</h2>
-      <p class="page-subtitle">{{ c.trainer }} · {{ c.branch }} · {{ c.studio }}</p>
-      <div class="row">
-        When<b>{{ c.date | date: 'mediumDate' }} · {{ c.startTime }}</b>
-      </div>
-      <div class="row">
-        Spaces left<b>{{ c.capacity - c.enrolled }} of {{ c.capacity }}</b>
-      </div>
-      @if (confirmed()) {
-        <p class="success" role="status">Booking confirmed for {{ selected() }}.</p>
-      } @else if (booking.unavailable(c)) {
-        <p class="error">{{ booking.unavailable(c) }}. Please choose another session.</p>
-      } @else {
-        <div class="field">
-          <label for="booking-member">Active member *</label
-          ><select
-            class="select"
-            id="booking-member"
-            #choice
-            [disabled]="pending()"
-            (change)="selected.set(choice.value); message.set('')"
-          >
-            <option value="">Choose a member</option>
-            @for (member of members(); track member.id) {
-              <option [value]="member.id">{{ member.name }} · {{ member.id }}</option>
-            }
-          </select>
+@if (record.loading()) {
+  <p role="status">Loading class…</p>
+} @else if (record.error()) {
+  <p role="alert">
+    {{ record.error() }} <button type="button" class="link" (click)="record.retry()">Retry</button>
+  </p>
+} @else {
+  <div class="page form-page">
+    <a class="link" routerLink="/classes/book-session-member">← All sessions</a>
+    <h1 class="page-title">Book session</h1>
+    @if (session(); as c) {
+      <section class="card section-card">
+        <h2>{{ c.name }}</h2>
+        <p class="page-subtitle">{{ c.trainer }} · {{ c.branch }} · {{ c.studio }}</p>
+        <div class="row">
+          When<b>{{ c.date | date: 'mediumDate' }} · {{ c.startTime }}</b>
         </div>
-        @if (booking.hasBooking(c.id, selected())) {
-          <p class="error" role="alert">This member is already booked.</p>
+        <div class="row">
+          Spaces left<b>{{ c.capacity - c.enrolled }} of {{ c.capacity }}</b>
+        </div>
+        @if (confirmed()) {
+          <p class="success" role="status">Booking confirmed for {{ selected() }}.</p>
+        } @else if (booking.unavailable(c)) {
+          <p class="error">{{ booking.unavailable(c) }}. Please choose another session.</p>
+        } @else {
+          <div class="field">
+            <label for="member-search">Find active member</label>
+            <input
+              id="member-search"
+              type="search"
+              class="input"
+              maxlength="150"
+              placeholder="Name or ID · up to 30 matches"
+              #lookup
+              (input)="options.search.set(lookup.value); selected.set('')"
+            />
+            @if (options.loading()) {
+              <p role="status">Loading members…</p>
+            } @else if (options.error()) {
+              <p role="alert">
+                {{ options.error() }}
+                <button type="button" class="link" (click)="options.retry()">Retry</button>
+              </p>
+            } @else if (!options.data().length) {
+              <small>No active members found.</small>
+            }
+            <label for="booking-member">Active member *</label
+            ><select
+              class="select"
+              id="booking-member"
+              #choice
+              [value]="selected()"
+              [disabled]="pending()"
+              (change)="selected.set(choice.value); message.set('')"
+            >
+              <option value="">Choose a member</option>
+              @for (member of members(); track member.id) {
+                <option [value]="member.id">{{ member.name }} · {{ member.id }}</option>
+              }
+            </select>
+          </div>
+          @if (reservations.error()) {
+            <p role="alert">
+              {{ reservations.error() }}
+              <button class="link" (click)="reservations.retry()">Retry</button>
+            </p>
+          }
+          @if (hasBooking()) {
+            <p class="error" role="alert">This member is already booked.</p>
+          }
+          @if (message()) {
+            <p class="error" role="alert">{{ message() }}</p>
+          }
         }
-        @if (message()) {
-          <p class="error" role="alert">{{ message() }}</p>
-        }
-      }
-      <div class="actions">
-        <a class="btn" routerLink="/classes">Back to schedule</a>
-        @if (!confirmed() && !booking.unavailable(c)) {
-          <button
-            class="btn primary"
-            [disabled]="pending() || !selected() || booking.hasBooking(c.id, selected())"
-            (click)="confirm()"
-          >
-            Confirm booking
-          </button>
-        }
-      </div>
-    </section>
-  } @else {
-    <p class="empty">Class not found.</p>
-  }
-</div>
+        <div class="actions">
+          <a class="btn" routerLink="/classes">Back to schedule</a>
+          @if (!confirmed() && !booking.unavailable(c)) {
+            <button
+              class="btn primary"
+              [disabled]="
+                pending() ||
+                reservations.loading() ||
+                !!reservations.error() ||
+                !selected() ||
+                hasBooking()
+              "
+              (click)="confirm()"
+            >
+              Confirm booking
+            </button>
+          }
+        </div>
+      </section>
+    } @else {
+      <p class="empty">Class not found.</p>
+    }
+  </div>
+}
