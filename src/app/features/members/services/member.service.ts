@@ -3,13 +3,24 @@ import { of } from 'rxjs';
 import { paginate, updateById } from '../../../shared/utils/collection';
 import { Member } from '../models/member.model';
 import { ApiList } from '../../../core/models/api-list.model';
+import { localDate } from '../../../shared/utils/local-date';
 import membersData from '../../../../assets/data/members.json';
+
+function demoEndDate(date: string) {
+  const end = new Date(date + 'T12:00:00');
+  const year = new Date().getFullYear();
+  end.setFullYear(year);
+  if (localDate(end) < localDate()) end.setFullYear(year + 1);
+  return localDate(end);
+}
 
 @Injectable({ providedIn: 'root' })
 export class MemberService {
   private data = signal<Member[]>(
     membersData.map((member) => ({
       ...member,
+      planEndDate:
+        member.status === 'Expired' ? member.planEndDate : demoEndDate(member.planEndDate),
       status: member.status as Member['status'],
     })),
   );
@@ -53,13 +64,20 @@ export class MemberService {
     return of(this.data().find((member) => member.id === id) ?? null);
   }
 
+  private nextId() {
+    const numbers = this.data()
+      .map((member) => Number(member.id.replace('#TF-', '')))
+      .filter(Number.isFinite);
+    return '#TF-' + (Math.max(1000, ...numbers) + 1);
+  }
+
   create(member: Partial<Member>) {
     const newMember: Member = {
-      id: `#TF-${Math.floor(1000 + Math.random() * 9000)}`,
+      id: this.nextId(),
       name: member.name ?? 'New Member',
       branch: member.branch ?? 'Downtown Branch',
       status: member.status ?? 'Active',
-      joinedDate: new Date().toISOString().slice(0, 10),
+      joinedDate: member.joinedDate ?? localDate(),
       email: member.email ?? '',
       phone: member.phone ?? '',
       address: member.address ?? '',
