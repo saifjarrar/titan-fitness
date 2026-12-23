@@ -1,3 +1,5 @@
+import { apiQuery } from '../../../../core/services/api-query';
+import { Member } from '../../models/member.model';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -18,7 +20,12 @@ export class FreezeMembership {
   private readonly router = inject(Router);
   private readonly service = inject(MemberService);
   private readonly toast = inject(ToastService);
-  readonly member = computed(() => this.service.records().find((m) => m.id === this.id));
+  readonly record = apiQuery<Member | null>(
+    '/api/members/' + encodeURIComponent(this.id ?? ''),
+    () => ({}),
+    null,
+  );
+  readonly member = this.record.data;
   readonly today = localDate();
   readonly startDate = signal(this.today);
   readonly days = signal<number | null>(null);
