@@ -1,15 +1,19 @@
-<div class="page">
+<div class="page directory">
   <div class="page-header">
     <div>
-      <h1 class="page-title">Member Directory</h1>
+      <h1 class="page-title">Members</h1>
 
       <p class="page-subtitle">Manage and view all registered members.</p>
     </div>
 
     <div class="actions">
-      <button class="btn" (click)="filterOpen.set(true)">⚑ Filter</button>
+      <button class="btn" (click)="filterOpen.set(true)">
+        <app-icon name="filter" [size]="17" /> Filters
+      </button>
 
-      <button class="btn primary" (click)="add()">＋ Add Member</button>
+      <button class="btn primary" (click)="add()">
+        <app-icon name="plus" [size]="18" /> Add Member
+      </button>
     </div>
   </div>
 
@@ -23,10 +27,14 @@
       [value]="service.search()"
       (input)="service.setSearch(searchInput.value)"
     />
+    @if (service.branch() || service.status()) {
+      <span class="badge"
+        >{{ service.branch() || 'All branches' }} · {{ service.status() || 'All statuses' }}</span
+      ><button class="link" (click)="service.setFilters('', '')">Clear filters</button>
+    }
   </div>
-
   <section class="card table-wrap">
-    <table>
+    <table class="responsive-table">
       <thead>
         <tr>
           <th>Member Name</th>
@@ -42,34 +50,37 @@
         @for (m of service.results().items; track m.id) {
           <tr>
             <td>
-              <a
-                class="link"
-                [routerLink]="['/members', m.id]"
-                [innerHTML]="m.name | highlight: service.search()"
+              <a class="link" [routerLink]="['/members', m.id]"
+                ><span class="avatar" aria-hidden="true">{{ m.name.slice(0, 1) }}</span
+                ><span [innerHTML]="m.name | highlight: service.search()"></span
               ></a>
             </td>
 
-            <td>
+            <td data-label="ID">
               {{ m.id }}
             </td>
 
-            <td>
+            <td data-label="Status">
               <app-status-badge [status]="m.status" />
             </td>
 
-            <td>
+            <td data-label="Branch">
               {{ m.branch }}
             </td>
 
-            <td>
-              {{ checkins.lastVisit(m.name) }}
+            <td data-label="Last Visit">
+              {{ checkins.lastVisit(m.id) }}
             </td>
 
-            <td>
+            <td data-label="Actions">
               <a class="link" [routerLink]="['/members', m.id]"> View </a>
 
-
-              @if (m.status === 'Active') {
+              @if (
+                m.status === 'Active' &&
+                !m.freeze &&
+                m.freezesUsed < m.maxFreezes &&
+                canFreeze(m.planName)
+              ) {
                 <a class="link" [routerLink]="['/members', m.id, 'freeze']"> Freeze </a>
               }
             </td>
