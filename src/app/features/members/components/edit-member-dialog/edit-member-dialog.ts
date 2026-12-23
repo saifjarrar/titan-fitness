@@ -26,17 +26,9 @@ export class EditMemberDialog {
   address = signal(this.data.member.address);
   branch = signal(this.data.member.branch);
 
-  readonly duplicate = signal(false);
   save() {
     const email = this.email().trim().toLowerCase();
-    if (
-      this.members
-        .records()
-        .some((record) => record.id !== this.data.member.id && record.email.toLowerCase() === email)
-    ) {
-      this.duplicate.set(true);
-      return;
-    }
+
     this.members
       .update(this.data.member.id, {
         name: this.name().trim(),
