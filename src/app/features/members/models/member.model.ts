@@ -9,6 +9,8 @@ export interface Member {
   email: string;
   phone: string;
   address: string;
+  planId: string | null;
+  maxFreezeDays: number;
   planName: string;
   planPrice: number;
   planEndDate: string;
