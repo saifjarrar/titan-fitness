@@ -57,7 +57,10 @@
               ><b>{{ freeze.startDate | date }} ({{ freeze.days }} days)</b>
             </div>
           } @else if (
-            m.status === 'Active' && m.planEndDate && m.freezesUsed < m.maxFreezes && hasFreeze()
+            m.status === 'Active' &&
+            m.planEndDate &&
+            m.freezesUsed < m.maxFreezes &&
+            m.maxFreezeDays > 0
           ) {
             <a class="btn" [routerLink]="['/members', m.id, 'freeze']">Freeze membership</a>
           }
