@@ -16,6 +16,7 @@ export class WorkspaceService {
   load() {
     return forkJoin([
       this.members.load(),
+      this.classes.load(),
       this.trainers.load(),
       this.plans.load(),
       this.visits.load(),
