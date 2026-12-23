@@ -1,6 +1,6 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
-import { paginate } from '../../../shared/utils/collection';
+import { apiQuery } from '../../../core/services/api-query';
 import { Trainer } from '../models/trainer.model';
 import { ApiList } from '../../../core/models/api-list.model';
 import { ApiCollection } from '../../../core/services/api-collection';
@@ -14,7 +14,6 @@ export class TrainerService extends ApiCollection<Trainer> {
   pageSize = signal(5);
   search = signal('');
   branch = signal('');
-  specialty = signal('');
   status = signal('');
 
   setSearch(value: string) {
@@ -30,19 +29,20 @@ export class TrainerService extends ApiCollection<Trainer> {
     this.page.set(1);
   }
 
-  readonly results = computed<ApiList<Trainer>>(() => {
-    const search = this.search().toLowerCase().trim();
-    const filtered = this.records().filter(
-      (trainer) =>
-        (!search ||
-          trainer.name.toLowerCase().includes(search) ||
-          trainer.email.toLowerCase().includes(search)) &&
-        (!this.branch() || trainer.branch === this.branch()) &&
-        (!this.specialty() || trainer.specialty === this.specialty()) &&
-        (!this.status() || (this.status() === 'Active' ? trainer.isActive : !trainer.isActive)),
+  directory() {
+    return apiQuery<ApiList<Trainer>>(
+      this.url,
+      () => ({
+        page: this.page(),
+        pageSize: this.pageSize(),
+        search: this.search().trim(),
+        branch: this.branch(),
+        status: this.status(),
+      }),
+      { items: [], total: 0 },
+      ['trainers'],
     );
-    return paginate(filtered, this.page(), this.pageSize());
-  });
+  }
 
   get(id: string) {
     return this.fetch(id);
