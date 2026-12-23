@@ -47,7 +47,7 @@
       </thead>
 
       <tbody>
-        @for (m of service.results().items; track m.id) {
+        @for (m of directory.data().items; track m.id) {
           <tr>
             <td>
               <a class="link" [routerLink]="['/members', m.id]"
@@ -56,20 +56,16 @@
               ></a>
             </td>
 
-            <td data-label="ID">
-              {{ m.id }}
-            </td>
+            <td data-label="ID">{{ m.id }}</td>
 
             <td data-label="Status">
               <app-status-badge [status]="m.status" />
             </td>
 
-            <td data-label="Branch">
-              {{ m.branch }}
-            </td>
+            <td data-label="Branch">{{ m.branch }}</td>
 
             <td data-label="Last Visit">
-              {{ checkins.lastVisit(m.id) }}
+              {{ m.lastVisitDate ? m.lastVisitDate + ', ' + m.lastVisitTime?.slice(0, 5) : '—' }}
             </td>
 
             <td data-label="Actions">
@@ -89,12 +85,18 @@
       </tbody>
     </table>
 
-    @if (!service.results().items.length) {
+    @if (directory.loading()) {
+      <p class="empty" role="status">Loading members…</p>
+    } @else if (directory.error()) {
+      <p class="empty" role="alert">
+        {{ directory.error() }} <button class="link" (click)="directory.retry()">Retry</button>
+      </p>
+    } @else if (!directory.data().items.length) {
       <div class="empty">No members found.</div>
     }
 
     <app-paginator
-      [total]="service.results().total"
+      [total]="directory.data().total"
       [pageSize]="service.pageSize()"
       [page]="service.page()"
       (pageChange)="service.page.set($event)"
