@@ -6,7 +6,6 @@ import { MemberService } from '../../services/member.service';
 import { PlanService } from '../../../plans/services/plan.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { ValidateFormDirective } from '../../../../shared/directives/validate-form.directive';
-import { localDate } from '../../../../shared/utils/local-date';
 @Component({
   selector: 'app-add-member-dialog',
   standalone: true,
@@ -41,22 +40,12 @@ export class AddMemberDialog {
       return this.error.set(
         'An existing member uses this email. Search the directory before adding another record.',
       );
-    const end = new Date();
-    const day = end.getDate();
-    end.setMonth(end.getMonth() + plan.durationMonths + 1, 0);
-    end.setDate(Math.min(day, end.getDate()));
     this.members
       .create({
         name: this.name().trim(),
         email,
         branch: this.branch(),
-        status: 'Active',
-        joinedDate: localDate(),
-        planName: plan.name,
-        planPrice: plan.price,
-        planEndDate: localDate(end),
-        maxFreezes: plan.maxFreezes,
-        guestPassQuota: plan.guestPassQuota,
+        planId: plan.id,
       })
       .subscribe(() => {
         this.toast.show('Member added successfully.');
