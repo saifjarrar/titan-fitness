@@ -8,7 +8,6 @@ import { StatusBadge } from '../../../../shared/components/status-badge/status-b
 import { Paginator } from '../../../../shared/components/paginator/paginator';
 import { FilterDialog } from '../filter-dialog/filter-dialog';
 import { HighlightPipe } from '../../../../shared/pipes/highlight.pipe';
-import { CheckInService } from '../../../dashboard/services/checkin.service';
 import { AddMemberDialog } from '../add-member-dialog/add-member-dialog';
 
 @Component({
@@ -21,7 +20,7 @@ import { AddMemberDialog } from '../add-member-dialog/add-member-dialog';
 })
 export class Members {
   readonly service = inject(MemberService);
-  readonly checkins = inject(CheckInService);
+  readonly directory = this.service.directory();
   private readonly dialog = inject(MatDialog);
   readonly filterOpen = signal(false);
 
