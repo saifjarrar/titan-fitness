@@ -14,6 +14,7 @@ export class MemberService {
     })),
   );
 
+  readonly records = this.data.asReadonly();
   page = signal(1);
   pageSize = signal(5);
   search = signal('');
