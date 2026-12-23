@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -21,11 +22,17 @@ export class BookSession {
   readonly selected = signal('');
   readonly message = signal('');
   readonly confirmed = signal(false);
+  readonly pending = signal(false);
+  constructor() {
+    if (this.id) this.booking.load(this.id).subscribe();
+  }
   confirm() {
     const session = this.session();
-    if (!session || this.confirmed()) return;
-    const error = this.booking.book(session.id, this.selected());
-    this.message.set(error);
-    this.confirmed.set(!error);
+    if (!session || this.confirmed() || this.pending() || !this.selected()) return;
+    this.pending.set(true);
+    this.booking
+      .book(session.id, this.selected())
+      .pipe(finalize(() => this.pending.set(false)))
+      .subscribe(() => this.confirmed.set(true));
   }
 }
