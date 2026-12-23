@@ -1,3 +1,4 @@
+import { ValidateFormDirective } from '../../../../shared/directives/validate-form.directive';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
@@ -8,7 +9,7 @@ import { ToastService } from '../../../../shared/services/toast.service';
 @Component({
   standalone: true,
   selector: 'app-plan-details',
-  imports: [FormsModule, RouterLink],
+  imports: [ValidateFormDirective, FormsModule, RouterLink],
   templateUrl: './plan-details.html',
   styleUrl: './plan-details.css',
 })
@@ -49,8 +50,9 @@ export class PlanDetails {
   }
 
   save() {
+    if (this.isView()) return;
     const plan = {
-      name: this.name(),
+      name: this.name().trim(),
       price: this.price(),
       durationMonths: this.duration(),
       isPublished: this.published(),
