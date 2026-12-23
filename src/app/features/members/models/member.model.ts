@@ -5,6 +5,8 @@ export interface Member {
   name: string;
   branch: string;
   status: Status;
+  lastVisitDate?: string | null;
+  lastVisitTime?: string | null;
   joinedDate: string;
   email: string;
   phone: string;
