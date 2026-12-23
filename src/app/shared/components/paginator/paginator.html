@@ -1,6 +1,9 @@
 @if (total() > pageSize()) {
   <nav class="pagination" aria-label="Pages">
-    @for (p of pages(); track p) {
+    @for (p of pages(); track p; let i = $index) {
+      @if (i && p - pages()[i - 1] > 1) {
+        <span aria-hidden="true">…</span>
+      }
       <button
         class="page-btn"
         [class.current]="p === page()"
