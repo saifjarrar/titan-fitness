@@ -1,1 +1,14 @@
-<router-outlet />
+@if (auth.session()?.email) {
+  <router-outlet />
+  @if (requests.message()) {
+    <div class="warning" role="alert">
+      {{ requests.message() }}
+      <button type="button" (click)="requests.message.set('')" aria-label="Dismiss error">×</button>
+    </div>
+  }
+  @if (requests.saving()) {
+    <div class="saving" role="status">Saving…</div>
+  }
+} @else {
+  <app-sign-in />
+}
