@@ -1,3 +1,5 @@
+import { PlanService } from '../../../plans/services/plan.service';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,7 +16,7 @@ import { AddMemberDialog } from '../add-member-dialog/add-member-dialog';
   standalone: true,
   selector: 'app-members',
 
-  imports: [RouterLink, StatusBadge, Paginator, FilterDialog, HighlightPipe],
+  imports: [Icon, RouterLink, StatusBadge, Paginator, FilterDialog, HighlightPipe],
   templateUrl: './members.html',
   styleUrl: './members.css',
 })
@@ -24,7 +26,11 @@ export class Members {
   private readonly dialog = inject(MatDialog);
   readonly filterOpen = signal(false);
 
+  private readonly plans = inject(PlanService);
+  canFreeze(planName: string) {
+    return this.plans.records().some((plan) => plan.name === planName && plan.maxFreezeDays > 0);
+  }
   add() {
-    this.dialog.open(AddMemberDialog, { width: '450px' });
+    this.dialog.open(AddMemberDialog, { width: '540px', ariaLabel: 'Add member' });
   }
 }
