@@ -54,7 +54,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (t of service.results().items; track t.id) {
+        @for (t of directory.data().items; track t.id) {
           <tr>
             <td>
               <a class="link" [routerLink]="['/trainers', t.id]"
@@ -75,11 +75,17 @@
         }
       </tbody>
     </table>
-    @if (!service.results().total) {
+    @if (directory.loading()) {
+      <p class="empty" role="status">Loading trainers…</p>
+    } @else if (directory.error()) {
+      <p class="empty" role="alert">
+        {{ directory.error() }} <button class="link" (click)="directory.retry()">Retry</button>
+      </p>
+    } @else if (!directory.data().total) {
       <p class="empty">No trainers match. Try another search or filter.</p>
     }
     <app-paginator
-      [total]="service.results().total"
+      [total]="directory.data().total"
       [pageSize]="service.pageSize()"
       [page]="service.page()"
       (pageChange)="service.page.set($event)"
