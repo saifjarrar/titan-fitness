@@ -1,98 +1,95 @@
 <div class="page">
   @if (member(); as m) {
-    <a class="link" [routerLink]="['/members', m.id]"> ← Back to Member Profile </a>
-
-    <h1 class="page-title" style="margin-top: 8px">Freeze Membership</h1>
-
-    <p class="page-subtitle">Temporarily suspend a membership contract.</p>
-
-    <div class="two-col" style="margin-top: 22px">
-      <section class="card section-card">
-        <h2 class="section-title">Freeze Parameters</h2>
-
-        <div class="form-grid">
-          <div class="field">
-            <label> Start Date </label>
-
-            <input
-              class="input"
-              type="date"
-              [ngModel]="startDate()"
-              (ngModelChange)="startDate.set($event)"
-            />
-          </div>
-
-          <div class="field">
-            <label> Duration (Months) </label>
-
-            <select class="select" [ngModel]="duration()" (ngModelChange)="duration.set(+$event)">
-              <option [ngValue]="1">1 Month</option>
-
-              <option [ngValue]="2">2 Months</option>
-
-              <option [ngValue]="3">3 Months</option>
-            </select>
-          </div>
-
-          <div class="field full">
-            <label> Reason for Freeze </label>
-
-            <select class="select" [ngModel]="reason()" (ngModelChange)="reason.set($event)">
-              <option>Extended Travel</option>
-
-              <option>Medical</option>
-
-              <option>Injury</option>
-
-              <option>Financial</option>
-
-              <option>Other</option>
-            </select>
-          </div>
-
-          <div class="field full">
-            <label> Additional Notes (Optional) </label>
-
-            <textarea
-              class="textarea"
-              maxlength="500"
-              [ngModel]="notes()"
-              (ngModelChange)="notes.set($event)"
-            ></textarea>
-          </div>
-        </div>
-      </section>
-
-      <aside class="card section-card">
-        <h2 class="section-title">Projected Impact</h2>
-
-        <div class="row">
-          Original End Date
-          <b>{{ m.planEndDate | date }}</b>
-        </div>
-
-        <div class="row">
-          Freeze Duration
-          <b>{{ duration() }} Month(s)</b>
-        </div>
-
-        <div class="row">
-          <b>New End Date</b>
-          <b>{{ newEndDate() | date }}</b>
-        </div>
-
-        <p class="small muted">Billing will automatically pause during the freeze period.</p>
-
-        <button
-          class="btn primary"
-          style="width: 100%"
-          [disabled]="!reason() || !startDate() || !newEndDate()"
-          (click)="confirm(m.id)"
-        >
-          ⚙ Confirm Freeze
-        </button>
-      </aside>
+    <div class="page-header">
+      <div>
+        <a class="link" [routerLink]="['/members', m.id]">← Member profile</a>
+        <h1 class="page-title">Freeze membership</h1>
+        <p class="page-subtitle">{{ m.name }} · {{ m.id }} · {{ m.planName }}</p>
+      </div>
     </div>
+    @if (eligible()) {
+      <form appValidate ngNoForm (validSubmit)="confirm()" class="two-col">
+        <section class="card section-card">
+          <h2 class="section-title">Freeze details</h2>
+          <p class="muted">Choose a start date within the current membership.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="start">Start date *</label
+              ><input
+                id="start"
+                class="input"
+                type="date"
+                required
+                [min]="today"
+                [max]="m.planEndDate"
+                [ngModel]="startDate()"
+                (ngModelChange)="startDate.set($event)"
+              />
+            </div>
+            <div class="field">
+              <label for="days">Duration in days *</label
+              ><input
+                type="number"
+                required
+                min="1"
+                [max]="limit()"
+                id="days"
+                class="input"
+                [ngModel]="days()"
+                (ngModelChange)="days.set($event)"
+              /><small class="muted">Up to {{ limit() }} days for this plan</small>
+            </div>
+            <div class="field full">
+              <label for="reason">Reason *</label
+              ><select
+                id="reason"
+                required
+                class="select"
+                [ngModel]="reason()"
+                (ngModelChange)="reason.set($event)"
+              >
+                <option value="">Select a reason</option>
+                <option>Extended travel</option>
+                <option>Medical</option>
+                <option>Injury</option>
+                <option>Financial</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="notes">Notes (optional)</label
+              ><textarea
+                id="notes"
+                class="textarea"
+                maxlength="500"
+                [ngModel]="notes()"
+                (ngModelChange)="notes.set($event)"
+              ></textarea>
+            </div>
+          </div>
+        </section>
+        <aside class="card section-card">
+          <h2 class="section-title">Review changes</h2>
+          <div class="row">
+            Current end date<b>{{ m.planEndDate | date }}</b>
+          </div>
+          <div class="row">
+            New end date<b>{{ newEndDate() ? (newEndDate() | date) : '—' }}</b>
+          </div>
+          <div class="row">
+            Freezes remaining after this<b>{{ m.maxFreezes - m.freezesUsed - 1 }}</b>
+          </div>
+          <div class="actions">
+            <a class="btn" [routerLink]="['/members', m.id]">Cancel</a
+            ><button class="btn primary" type="submit">Confirm freeze</button>
+          </div>
+        </aside>
+      </form>
+    } @else {
+      <p class="card section-card">
+        This membership is inactive, already has a freeze or has no freeze allowance left.
+      </p>
+    }
   } @else {
     <p class="empty">Member not found.</p>
   }
