@@ -43,6 +43,14 @@
       </div>
 
       <div class="field">
+        @if (options.loading()) {
+          <p role="status">Loading trainers…</p>
+        } @else if (options.error()) {
+          <p role="alert">
+            {{ options.error() }}
+            <button type="button" class="link" (click)="options.retry()">Retry</button>
+          </p>
+        }
         <label for="class-details-trainer">Trainer / Instructor *</label
         ><select
           id="class-details-trainer"
@@ -53,7 +61,7 @@
           [disabled]="isView()"
         >
           <option value="">
-            {{ trainers().length ? 'Select a trainer' : 'Add a trainer first' }}
+            {{ trainers().length ? 'Select a trainer' : 'No trainer selected' }}
           </option>
           @for (t of trainers(); track t.id) {
             @if (t.isActive || trainer() === t.id) {
@@ -158,7 +166,6 @@
       @if (isView()) {
         <a class="btn primary" [routerLink]="['/classes', id, 'edit']">Edit details</a>
       }
-
       @if (!isView()) {
         <button class="btn primary" type="submit">
           {{ isNew() ? 'Schedule Class' : 'Save Changes' }}
