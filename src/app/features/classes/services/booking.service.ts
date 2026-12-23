@@ -1,38 +1,38 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { ClassService } from './class.service';
-import { MemberService } from '../../members/services/member.service';
+import { HttpClient } from '@angular/common/http';
+import { tap, catchError, of } from 'rxjs';
 import { FitnessClass } from '../models/fitness-class.model';
+import { ClassService } from './class.service';
 
 @Injectable({ providedIn: 'root' })
 export class BookingService {
   private readonly classes = inject(ClassService);
-  private readonly members = inject(MemberService);
-  private readonly bookings = signal<ReadonlySet<string>>(new Set());
+  private readonly http = inject(HttpClient);
+  private readonly booked = signal<Record<string, string[]>>({});
   unavailable(session: FitnessClass): string {
-    if (session.status === 'Cancelled' || session.status === 'Completed') return session.status;
+    if (session.status === 'Completed' || session.status === 'Cancelled') return session.status;
     if (session.enrolled >= session.capacity || session.status === 'Full') return 'Full';
     if (new Date(session.date + 'T' + session.startTime) <= new Date()) return 'Booking closed';
     return '';
   }
-  hasBooking(classId: string, memberId: string) {
-    return this.bookings().has(classId + '|' + memberId);
+  hasBooking(id: string, member: string) {
+    return this.booked()[id]?.includes(member) ?? false;
   }
-  book(classId: string, memberId: string): string {
-    const session = this.classes.data().find((c) => c.id === classId);
-    if (!session) return 'This class is no longer available.';
-    if (!this.members.records().some((m) => m.id === memberId && m.status === 'Active'))
-      return 'Choose an active member.';
-    if (this.hasBooking(classId, memberId)) return 'This member is already booked.';
-    const reason = this.unavailable(session);
-    if (reason) return reason;
-    const enrolled = session.enrolled + 1;
-    this.classes
-      .update(classId, {
-        enrolled,
-        status: enrolled === session.capacity ? 'Full' : session.status,
-      })
-      .subscribe();
-    this.bookings.update((items) => new Set(items).add(classId + '|' + memberId));
-    return '';
+  private url(id: string) {
+    return '/api/classes/' + encodeURIComponent(id) + '/bookings';
+  }
+  load(id: string) {
+    return this.http.get<string[]>(this.url(id)).pipe(
+      tap((members) => this.booked.update((old) => ({ ...old, [id]: members }))),
+      catchError(() => of([] as string[])),
+    );
+  }
+  book(id: string, member: string) {
+    return this.http.post<FitnessClass>(this.url(id) + '/' + encodeURIComponent(member), {}).pipe(
+      tap((session) => {
+        this.classes.acceptBooking(session);
+        this.booked.update((old) => ({ ...old, [id]: [...(old[id] ?? []), member] }));
+      }),
+    );
   }
 }
