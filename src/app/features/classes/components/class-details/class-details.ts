@@ -1,3 +1,6 @@
+import { TrainerService } from '../../../trainers/services/trainer.service';
+import { localDate } from '../../../../shared/utils/local-date';
+import { ValidateFormDirective } from '../../../../shared/directives/validate-form.directive';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +11,7 @@ import { FitnessClass } from '../../models/fitness-class.model';
 @Component({
   standalone: true,
   selector: 'app-class-details',
-  imports: [FormsModule, RouterLink],
+  imports: [ValidateFormDirective, FormsModule, RouterLink],
   templateUrl: './class-details.html',
   styleUrl: './class-details.css',
 })
@@ -24,16 +27,22 @@ export class ClassDetails {
 
   isView = computed(() => !!this.id && !this.route.snapshot.url.some((s) => s.path === 'edit'));
 
+  readonly trainers = inject(TrainerService).records;
+  readonly minimumCapacity = signal(1);
+  readonly today = localDate();
   name = signal('');
   branch = signal('Downtown Branch');
   trainer = signal('');
   studio = signal('Studio A');
-  date = signal(new Date().toISOString().slice(0, 10));
+  date = signal(localDate(new Date(Date.now() + 86400000)));
   startTime = signal('09:00');
   capacity = signal(20);
   duration = signal(45);
   description = signal('');
 
+  readonly scheduleError = signal('');
+  private originalStart = '';
+  readonly hasTrainer = computed(() => this.trainers().some((t) => t.name === this.trainer()));
   constructor() {
     if (this.id) {
       this.service.get(this.id).subscribe((fitnessClass) => {
@@ -49,7 +58,9 @@ export class ClassDetails {
         this.studio.set(fitnessClass.studio);
         this.date.set(fitnessClass.date);
         this.startTime.set(toTimeInput(fitnessClass.startTime));
+        this.originalStart = this.date() + 'T' + this.startTime();
         this.capacity.set(fitnessClass.capacity);
+        this.minimumCapacity.set(Math.max(1, fitnessClass.enrolled));
         this.duration.set(fitnessClass.duration);
         this.description.set(fitnessClass.description);
       });
@@ -57,11 +68,17 @@ export class ClassDetails {
   }
 
   save() {
+    if (this.isView()) return;
+    const start = this.date() + 'T' + this.startTime();
+    if (start !== this.originalStart && new Date(start) <= new Date()) {
+      this.scheduleError.set('Choose a future date and start time.');
+      return;
+    }
     const fitnessClass: Partial<FitnessClass> = {
-      name: this.name(),
+      name: this.name().trim(),
       branch: this.branch(),
       trainer: this.trainer(),
-      studio: this.studio(),
+      studio: this.studio().trim(),
       date: this.date(),
       startTime: this.startTime(),
       capacity: this.capacity(),
