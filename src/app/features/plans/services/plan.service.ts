@@ -8,6 +8,7 @@ import plansData from '../../../../assets/data/plans.json';
 @Injectable({ providedIn: 'root' })
 export class PlanService {
   private data = signal<Plan[]>([...plansData]);
+  readonly records = this.data.asReadonly();
   page = signal(1);
   pageSize = signal(5);
   search = signal('');
