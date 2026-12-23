@@ -1,10 +1,11 @@
 import { Component, input, output, linkedSignal } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-filter-dialog',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, A11yModule],
   templateUrl: './filter-dialog.html',
   styleUrl: './filter-dialog.css',
 })
