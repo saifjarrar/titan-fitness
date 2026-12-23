@@ -1,19 +1,34 @@
 <div class="page">
-  <h1 class="page-title">Book Session — Member View</h1>
-  <p class="page-subtitle">Available sessions for member self-service booking.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Book session</h1>
+      <p class="page-subtitle">Choose a class, then confirm the member and time.</p>
+    </div>
+    <a class="btn" routerLink="/classes">Class schedule</a>
+  </div>
   <div class="grid">
     @for (c of classes(); track c.id) {
       <section class="card section-card">
+        <span class="badge" [class.active]="!booking.unavailable(c)">{{
+          booking.unavailable(c) || 'Available'
+        }}</span>
         <h2>{{ c.name }}</h2>
-        <p>{{ c.date }} · {{ c.startTime }} · {{ c.trainer }}</p>
-        <button
-          class="btn primary"
-          [disabled]="c.enrolled >= c.capacity"
-          (click)="selected.set(c.id)"
-        >
-          {{ selected() === c.id ? 'Booked' : 'Book' }}
-        </button>
+        <p class="muted">{{ c.trainer }} · {{ c.branch }}</p>
+        <div class="row">
+          <b>{{ c.date | date: 'MMM d' }} · {{ c.startTime }}</b
+          ><span>{{ c.duration }} min</span>
+        </div>
+        <div class="row">
+          <span>{{ c.capacity - c.enrolled }} spots left</span>
+          @if (booking.unavailable(c)) {
+            <a class="link" [routerLink]="['/classes', c.id]">View details</a>
+          } @else {
+            <a class="btn primary" [routerLink]="['/classes', c.id, 'book']">Book session</a>
+          }
+        </div>
       </section>
+    } @empty {
+      <p class="empty">No classes have been scheduled.</p>
     }
   </div>
 </div>
