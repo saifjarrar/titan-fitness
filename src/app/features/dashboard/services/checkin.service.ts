@@ -1,33 +1,31 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, computed } from '@angular/core';
 import { of } from 'rxjs';
 import { CheckIn } from '../models/check-in.model';
+import { localDate, localTime } from '../../../shared/utils/local-date';
 import checkinsData from '../../../../assets/data/checkins.json';
 
 @Injectable({ providedIn: 'root' })
 export class CheckInService {
-  private data = signal<CheckIn[]>([...checkinsData]);
-  todayCount = signal(142);
-
+  private readonly data = signal<CheckIn[]>(
+    checkinsData.map(({ minutesAgo, ...visit }) => {
+      const time = new Date(Date.now() - minutesAgo * 60000);
+      return { ...visit, date: localDate(time), time: localTime(time) };
+    }),
+  );
+  readonly recent = computed(() =>
+    [...this.data()].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)),
+  );
+  readonly todayCount = computed(() => this.recent().filter((v) => v.date === localDate()).length);
   list() {
     return of(this.data());
   }
-
-  lastVisit(memberName: string): string {
-    const name = memberName.trim().toLowerCase();
-    const latest = this.data()
-      .filter(c => c.memberName.trim().toLowerCase() === name)
-      .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))[0];
-
-    if (!latest) return '—';
-
-    const today = new Date().toISOString().slice(0, 10);
-    return `${latest.date === today ? 'Today' : latest.date}, ${latest.time}`;
+  lastVisit(id: string) {
+    const visit = this.recent().find((v) => v.memberId === id);
+    return visit ? (visit.date === localDate() ? 'Today' : visit.date) + ', ' + visit.time : '—';
   }
-
-  create(checkin: Omit<CheckIn, 'id'>) {
-    const newCheckIn: CheckIn = { id: `ci${Date.now()}`, ...checkin };
-    this.data.update(items => [...items, newCheckIn]);
-    this.todayCount.update(value => value + 1);
-    return of(newCheckIn);
+  create(input: Omit<CheckIn, 'id'>) {
+    const visit = { ...input, id: 'ci' + Date.now() };
+    this.data.update((items) => [visit, ...items]);
+    return of(visit);
   }
 }
