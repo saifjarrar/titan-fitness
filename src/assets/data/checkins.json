@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "id": "ci0",
+    "memberId": "#TF-8932",
+    "memberName": "Jane Doe",
+    "minutesAgo": 7,
+    "branch": "Downtown Branch",
+    "notes": ""
+  },
+  {
+    "id": "ci1",
+    "memberId": "#TF-9012",
+    "memberName": "Alice Williams",
+    "minutesAgo": 24,
+    "branch": "Downtown Branch",
+    "notes": ""
+  },
+  {
+    "id": "ci2",
+    "memberId": "#TF-9240",
+    "memberName": "Marcus Vance",
+    "minutesAgo": 42,
+    "branch": "Downtown Branch",
+    "notes": ""
+  },
+  {
+    "id": "ci3",
+    "memberId": "#TF-5521",
+    "memberName": "Robert Johnson",
+    "minutesAgo": 1500,
+    "branch": "Downtown Branch",
+    "notes": ""
+  },
+  {
+    "id": "ci4",
+    "memberId": "#TF-7741",
+    "memberName": "John Smith",
+    "minutesAgo": 1570,
+    "branch": "Uptown Branch",
+    "notes": ""
+  }
+]
