@@ -1,58 +1,76 @@
-<h2 mat-dialog-title>New Check-in</h2>
-
-<div class="body">
-  <div class="field">
-    <label>Member *</label>
-
-    <input
-      appAutofocus
-      class="input"
-      placeholder="Search member..."
-      [ngModel]="memberName()"
-      (ngModelChange)="memberName.set($event)"
-    />
+<form ngNoForm appValidate (validSubmit)="save()" class="dialog-form">
+  <h2>New check-in</h2>
+  <p class="muted">Choose an active member to record their visit.</p>
+  <div class="body">
+    <div class="field">
+      <label for="visit-member">Member *</label
+      ><select
+        class="select"
+        id="visit-member"
+        required
+        [ngModel]="memberId()"
+        (ngModelChange)="memberId.set($event); error.set('')"
+      >
+        <option value="">Select a member</option>
+        @for (m of activeMembers(); track m.id) {
+          <option [value]="m.id">{{ m.name }} · {{ m.id }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="visit-branch">Branch *</label
+      ><select
+        id="visit-branch"
+        class="select"
+        required
+        [ngModel]="branch()"
+        (ngModelChange)="branch.set($event)"
+      >
+        <option>Downtown Branch</option>
+        <option>Uptown Branch</option>
+      </select>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="visit-date">Date *</label
+        ><input
+          id="visit-date"
+          type="date"
+          class="input"
+          required
+          [max]="today"
+          [ngModel]="date()"
+          (ngModelChange)="date.set($event); error.set('')"
+        />
+      </div>
+      <div class="field">
+        <label for="visit-time">Time *</label
+        ><input
+          id="visit-time"
+          type="time"
+          class="input"
+          required
+          [ngModel]="time()"
+          (ngModelChange)="time.set($event); error.set('')"
+        />
+      </div>
+    </div>
+    <div class="field">
+      <label for="visit-notes">Notes (optional)</label
+      ><textarea
+        id="visit-notes"
+        maxlength="500"
+        class="textarea"
+        [ngModel]="notes()"
+        (ngModelChange)="notes.set($event)"
+      ></textarea>
+    </div>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
   </div>
-
-  <div class="field">
-    <label>Date *</label>
-
-    <input class="input" type="date" [ngModel]="date()" (ngModelChange)="date.set($event)" />
+  <div class="actions">
+    <button type="button" class="btn" (click)="ref.close()">Cancel</button
+    ><button type="submit" class="btn primary">Save check-in</button>
   </div>
-
-  <div class="field">
-    <label>Time *</label>
-
-    <input
-      class="input"
-      type="time"
-      step="300"
-      [ngModel]="time()"
-      (ngModelChange)="time.set($event)"
-    />
-  </div>
-
-  <div class="field">
-    <label>Branch</label>
-
-    <input class="input" value="Downtown Branch" readonly />
-  </div>
-
-  <div class="field">
-    <label>Notes</label>
-
-    <textarea
-      class="textarea"
-      [ngModel]="notes()"
-      (ngModelChange)="notes.set($event)"
-      maxlength="500"
-    ></textarea>
-  </div>
-</div>
-
-<div class="actions">
-  <button class="btn" (click)="ref.close()">Cancel</button>
-
-  <button class="btn primary" [disabled]="!memberName() || !date() || !time()" (click)="save()">
-    Save Check-in
-  </button>
-</div>
+</form>
