@@ -1,43 +1,71 @@
-<h2 mat-dialog-title>Add Member</h2>
-
-<div class="body">
-  <div class="field">
-    <label>Name *</label>
-
-    <input
-      class="input"
-      placeholder="Enter member name"
-      [ngModel]="name()"
-      (ngModelChange)="name.set($event)"
-    />
+<form ngNoForm appValidate (validSubmit)="save()" class="dialog-form">
+  <h2>Add member</h2>
+  <p class="muted">Start a membership today. All fields are required.</p>
+  <div class="body">
+    <div class="field">
+      <label for="new-name">Full name</label
+      ><input
+        id="new-name"
+        class="input"
+        required
+        maxlength="150"
+        autocomplete="name"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+      />
+    </div>
+    <div class="field">
+      <label for="new-email">Email address</label
+      ><input
+        id="new-email"
+        class="input"
+        type="email"
+        autocomplete="email"
+        maxlength="150"
+        required
+        pattern=".+@.+[.].+"
+        title="Use an email like name@example.com."
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event); error.set('')"
+      />
+      @if (error()) {
+        <small class="error" role="alert">{{ error() }}</small>
+      }
+    </div>
+    <div class="field">
+      <label for="new-branch">Home branch</label
+      ><select
+        class="select"
+        id="new-branch"
+        required
+        [ngModel]="branch()"
+        (ngModelChange)="branch.set($event); planId.set('')"
+      >
+        <option value="">Select a branch</option>
+        <option>Downtown Branch</option>
+        <option>Uptown Branch</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="new-plan">Membership plan</label
+      ><select
+        id="new-plan"
+        class="select"
+        required
+        [ngModel]="planId()"
+        (ngModelChange)="planId.set($event)"
+      >
+        <option value="">Select a published plan</option>
+        @for (p of plans(); track p.id) {
+          <option [value]="p.id">
+            {{ p.name }} · {{ p.price | currency }} / {{ p.durationMonths }} mo
+          </option>
+        }
+      </select>
+    </div>
   </div>
-
-  <div class="field">
-    <label>Branch *</label>
-
-    <select class="input" [ngModel]="branch()" (ngModelChange)="branch.set($event)">
-      <option value="">Select branch</option>
-      <option value="Downtown Branch">Downtown Branch</option>
-      <option value="Uptown Branch">Uptown Branch</option>
-    </select>
+  <div class="actions">
+    <button class="btn" type="button" (click)="ref.close()">Cancel</button
+    ><button type="submit" class="btn primary">Add member</button>
   </div>
-
-  <div class="field">
-    <label>Status *</label>
-
-    <select class="input" [ngModel]="status()" (ngModelChange)="status.set($event)">
-      <option value="">Select status</option>
-      <option value="Active">Active</option>
-      <option value="Frozen">Frozen</option>
-      <option value="Expired">Expired</option>
-    </select>
-  </div>
-</div>
-
-<div class="actions">
-  <button class="btn" (click)="ref.close()">Cancel</button>
-
-  <button class="btn primary" [disabled]="!name() || !branch() || !status()" (click)="save()">
-    Add Member
-  </button>
-</div>
+</form>
