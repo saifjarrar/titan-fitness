@@ -22,6 +22,7 @@
             class="select"
             id="booking-member"
             #choice
+            [disabled]="pending()"
             (change)="selected.set(choice.value); message.set('')"
           >
             <option value="">Choose a member</option>
@@ -42,7 +43,7 @@
         @if (!confirmed() && !booking.unavailable(c)) {
           <button
             class="btn primary"
-            [disabled]="!selected() || booking.hasBooking(c.id, selected())"
+            [disabled]="pending() || !selected() || booking.hasBooking(c.id, selected())"
             (click)="confirm()"
           >
             Confirm booking
