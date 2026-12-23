@@ -1,3 +1,4 @@
+import { ValidateFormDirective } from '../../../../shared/directives/validate-form.directive';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +8,7 @@ import { ToastService } from '../../../../shared/services/toast.service';
 @Component({
   standalone: true,
   selector: 'app-trainer-details',
-  imports: [FormsModule, RouterLink],
+  imports: [ValidateFormDirective, FormsModule, RouterLink],
   templateUrl: './trainer-details.html',
   styleUrl: './trainer-details.css',
 })
@@ -43,12 +44,23 @@ export class TrainerDetails {
     });
   }
 
+  readonly duplicate = signal(false);
   save() {
+    const email = this.email().trim().toLowerCase();
+    if (
+      this.service
+        .records()
+        .some((record) => record.id !== this.id && record.email.toLowerCase() === email)
+    ) {
+      this.duplicate.set(true);
+      return;
+    }
+    if (this.isView()) return;
     const trainer = {
-      name: this.name(),
-      specialty: this.specialty(),
+      name: this.name().trim(),
+      specialty: this.specialty().trim(),
       branch: this.branch(),
-      email: this.email(),
+      email,
       phone: this.phone(),
       isActive: this.active(),
     };
