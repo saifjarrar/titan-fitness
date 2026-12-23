@@ -1,1 +1,49 @@
-/* Component-specific styles. */
+.identity {
+  padding-top: 0;
+  padding-bottom: 22px;
+}
+.avatar {
+  width: 56px;
+  height: 56px;
+  font-size: 22px;
+  background: #e4f5bf;
+  color: #3a5712;
+}
+small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.contacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 22px;
+  margin-top: 22px;
+}
+.contacts,
+.person {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.membership {
+  background: #1b2126;
+  color: white;
+}
+.membership small {
+  color: var(--lime);
+  font-weight: 600;
+}
+.membership .row {
+  border-color: #343b43;
+}
+.membership .btn {
+  margin-top: 18px;
+  color: var(--ink);
+  width: 100%;
+}
+h2 {
+  letter-spacing: -0.03em;
+}
+.grid {
+  min-width: 0;
+}
