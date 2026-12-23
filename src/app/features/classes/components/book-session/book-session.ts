@@ -1,20 +1,31 @@
-import { FitnessClass } from '../../models/fitness-class.model';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
 import { ClassService } from '../../services/class.service';
+import { BookingService } from '../../services/booking.service';
+import { MemberService } from '../../../members/services/member.service';
+
 @Component({
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe],
   templateUrl: './book-session.html',
   styleUrl: './book-session.css',
 })
 export class BookSession {
-  private readonly route = inject(ActivatedRoute);
+  private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
   private readonly service = inject(ClassService);
-  cls = signal<FitnessClass | null>(null);
-  booked = signal(false);
-
-  constructor() {
-    this.service.get(this.route.snapshot.paramMap.get('id')!).subscribe((c) => this.cls.set(c));
+  private readonly directory = inject(MemberService);
+  readonly booking = inject(BookingService);
+  readonly session = computed(() => this.service.data().find((c) => c.id === this.id));
+  readonly members = computed(() => this.directory.records().filter((m) => m.status === 'Active'));
+  readonly selected = signal('');
+  readonly message = signal('');
+  readonly confirmed = signal(false);
+  confirm() {
+    const session = this.session();
+    if (!session || this.confirmed()) return;
+    const error = this.booking.book(session.id, this.selected());
+    this.message.set(error);
+    this.confirmed.set(!error);
   }
 }
