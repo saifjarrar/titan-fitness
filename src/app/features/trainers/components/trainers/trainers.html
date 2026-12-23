@@ -1,22 +1,26 @@
-<div class="page">
+<div class="page directory">
   <div class="page-header">
     <div>
-      <h1 class="page-title">Trainer Directory</h1>
+      <h1 class="page-title">Trainers</h1>
       <p class="page-subtitle">Manage trainers and instructors.</p>
     </div>
-    <a class="btn primary" routerLink="/trainers/new">＋ Add Trainer</a>
+    <a class="btn primary" routerLink="/trainers/new"
+      ><app-icon name="plus" [size]="18" /> Add Trainer</a
+    >
   </div>
   <div class="toolbar">
     <input
       class="input"
       style="max-width: 300px"
       placeholder="Search trainers..."
+      aria-label="Search trainers"
       #searchInput
       [value]="service.search()"
       (input)="service.setSearch(searchInput.value)"
     /><select
       class="select"
       style="max-width: 180px"
+      aria-label="Filter by branch"
       #branchInput
       [value]="service.branch()"
       (change)="service.setBranch(branchInput.value)"
@@ -27,6 +31,7 @@
     ><select
       class="select"
       style="max-width: 150px"
+      aria-label="Filter by status"
       #statusInput
       [value]="service.status()"
       (change)="service.setStatus(statusInput.value)"
@@ -37,7 +42,7 @@
     </select>
   </div>
   <section class="card table-wrap">
-    <table>
+    <table class="responsive-table">
       <thead>
         <tr>
           <th>Name</th>
@@ -52,12 +57,15 @@
         @for (t of service.results().items; track t.id) {
           <tr>
             <td>
-              <a class="link" [routerLink]="['/trainers', t.id]">{{ t.name }}</a>
+              <a class="link" [routerLink]="['/trainers', t.id]"
+                ><span aria-hidden="true" class="avatar">{{ t.name.slice(0, 1) }}</span
+                >{{ t.name }}</a
+              >
             </td>
-            <td>{{ t.specialty }}</td>
-            <td>{{ t.branch }}</td>
-            <td>{{ t.email }}</td>
-            <td>
+            <td data-label="Specialty">{{ t.specialty }}</td>
+            <td data-label="Branch">{{ t.branch }}</td>
+            <td data-label="Email">{{ t.email }}</td>
+            <td data-label="Status">
               <span class="badge" [class.active]="t.isActive">{{
                 t.isActive ? 'Active' : 'Inactive'
               }}</span>
@@ -67,6 +75,9 @@
         }
       </tbody>
     </table>
+    @if (!service.results().total) {
+      <p class="empty">No trainers match. Try another search or filter.</p>
+    }
     <app-paginator
       [total]="service.results().total"
       [pageSize]="service.pageSize()"
