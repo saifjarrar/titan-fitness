@@ -52,10 +52,12 @@
           (ngModelChange)="trainer.set($event)"
           [disabled]="isView()"
         >
-          <option value="">Select a trainer</option>
+          <option value="">
+            {{ trainers().length ? 'Select a trainer' : 'Add a trainer first' }}
+          </option>
           @for (t of trainers(); track t.id) {
-            @if (t.isActive || trainer() === t.name) {
-              <option [value]="t.name">{{ t.name }} · {{ t.specialty }}</option>
+            @if (t.isActive || trainer() === t.id) {
+              <option [value]="t.id">{{ t.name }} · {{ t.specialty }} · {{ t.branch }}</option>
             }
           }
           @if (trainer() && !hasTrainer()) {
