@@ -1,5 +1,11 @@
 <div class="page">
-  @if (member(); as m) {
+  @if (record.loading()) {
+    <p role="status">Loading member…</p>
+  } @else if (record.error()) {
+    <p role="alert">
+      {{ record.error() }} <button class="link" (click)="record.retry()">Retry</button>
+    </p>
+  } @else if (member(); as m) {
     <div class="page-header">
       <div>
         <a class="link" routerLink="/members">← All members</a>
@@ -30,14 +36,21 @@
         </section>
         <section class="card section-card">
           <h2 class="section-title">Recent visits</h2>
-          @for (v of visits(); track v.id) {
-            <div class="row">
-              <span>{{ v.branch }}</span><span class="muted"
-                >{{ v.date | date: 'mediumDate' }} · {{ v.time }}</span
-              >
-            </div>
-          } @empty {
-            <p class="muted">No visits recorded.</p>
+          @if (history.loading()) {
+            <p role="status">Loading visits…</p>
+          } @else if (history.error()) {
+            <p role="alert">
+              {{ history.error() }} <button class="link" (click)="history.retry()">Retry</button>
+            </p>
+          } @else {
+            @for (v of visits(); track v.id) {
+              <div class="row">
+                <span>{{ v.branch }}</span
+                ><span class="muted">{{ v.date | date: 'mediumDate' }} · {{ v.time }}</span>
+              </div>
+            } @empty {
+              <p class="muted">No visits recorded.</p>
+            }
           }
         </section>
       </div>
