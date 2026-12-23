@@ -1,4 +1,3 @@
-import { updateById } from '../../../shared/utils/collection';
 import { Injectable, signal, computed } from '@angular/core';
 import { paginate } from '../../../shared/utils/collection';
 import { Member } from '../models/member.model';
@@ -46,7 +45,7 @@ export class MemberService extends ApiCollection<Member> {
   create(input: Pick<Member, 'name' | 'branch' | 'email'> & { planId: string }) {
     return this.save(input);
   }
-  update(id: string, changes: Partial<Member>) {
-    return updateById(this.items, id, changes);
+  update(id: string, input: Partial<Member>) {
+    return this.save(input, id);
   }
 }
