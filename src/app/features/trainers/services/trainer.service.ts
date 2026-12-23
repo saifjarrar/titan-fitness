@@ -8,6 +8,7 @@ import trainersData from '../../../../assets/data/trainers.json';
 @Injectable({ providedIn: 'root' })
 export class TrainerService {
   private data = signal<Trainer[]>([...trainersData]);
+  readonly records = this.data.asReadonly();
   page = signal(1);
   pageSize = signal(5);
   search = signal('');
