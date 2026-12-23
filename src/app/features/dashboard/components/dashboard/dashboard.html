@@ -1,164 +1,205 @@
-<div class="page">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Dashboard</h1>
-      <p class="page-subtitle">{{ today | date: 'EEEE, MMMM d, y' }} <span>·</span> All branches</p>
-    </div>
-    <div class="actions">
-      <a class="btn" routerLink="/classes/new"
-        ><app-icon name="classes" [size]="17" /> Schedule class</a
-      ><button class="btn primary" (click)="addMember()">
-        <app-icon name="add" [size]="18" /> Add member
-      </button>
-    </div>
-  </div>
-  <section class="stats" aria-label="Today's metrics">
-    @for (stat of stats(); track stat.title) {
-      <article class="metric card">
-        <div class="metric-title">
-          {{ stat.title }}<span class="tile"><app-icon [name]="stat.icon" [size]="19" /></span>
-        </div>
-        <b>{{ stat.value }}</b><small>{{ stat.caption }}</small>
-      </article>
-    }
-  </section>
-  <div class="panels">
-    <section class="card analytics">
-      <div class="panel-heading">
-        <h2>Check-in activity</h2>
-        <select
-          class="select"
-          aria-label="Chart period"
-          #period
-          (change)="days.set(+period.value); hover.set(null)"
-        >
-          <option value="7">Last 7 days</option>
-          <option value="14">Last 14 days</option>
-        </select>
+@if (overview.loading()) {
+  <p class="empty" role="status">Loading dashboard…</p>
+} @else if (overview.error()) {
+  <p class="empty" role="alert">
+    {{ overview.error() }} <button class="link" (click)="overview.retry()">Retry</button>
+  </p>
+} @else if (overview.data(); as data) {
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">
+          {{ data.today | date: 'EEEE, MMMM d, y' }} <span>·</span> All branches ·
+          {{ data.expiring }}
+          memberships ending in the next 7 days
+        </p>
       </div>
-      <div class="legend"><span>Current period</span><span>Previous period</span></div>
-      <div class="graph" (mouseleave)="hover.set(null)">
-        @for (tick of chart().ticks; track tick; let i = $index) {
-          <div class="rule" [style.top.%]="100 - (25 * (4 - i) * 174) / 180">
-            <span>{{ tick }}</span>
+      <div class="actions">
+        <a class="btn" routerLink="/classes/new"
+          ><app-icon name="classes" [size]="17" /> Schedule class</a
+        ><button class="btn primary" (click)="addMember()">
+          <app-icon name="add" [size]="18" /> Add member
+        </button>
+      </div>
+    </div>
+    <section class="stats" aria-label="Today's metrics">
+      @for (stat of stats(); track stat.title) {
+        <article class="metric card">
+          <div class="metric-title">
+            {{ stat.title }}<span class="tile"><app-icon [name]="stat.icon" [size]="19" /></span>
           </div>
-        }
-        <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stop-color="#a5e738" stop-opacity=".38" />
-              <stop offset="1" stop-color="#b9f94d" stop-opacity=".02" />
-            </linearGradient>
-          </defs>
-          <path [attr.d]="chart().current + ' L600 180 L0 180 Z'" fill="url(#area)" />
-          <path
-            [attr.d]="chart().previous"
-            fill="none"
-            stroke="#a7b1c0"
-            stroke-width="2"
-            stroke-dasharray="5 6"
-            vector-effect="non-scaling-stroke"
-          />
-          <path
-            [attr.d]="chart().current"
-            fill="none"
-            stroke="#78b822"
-            stroke-width="3"
-            vector-effect="non-scaling-stroke"
-          />
-        </svg>
-        @for (day of chart().data; track day.date; let i = $index) {
-          <button
-            class="point"
-            [style.left.%]="(100 * i) / (days() - 1)"
-            [style.width.%]="100 / days()"
-            (mouseenter)="hover.set(i)"
-            (focus)="hover.set(i)"
-            (blur)="hover.set(null)"
-            (click)="hover.set(i)"
-            [attr.aria-label]="day.date + ': ' + day.count + ' check-ins, previous ' + day.prior"
-          >
-            <i [style.bottom.%]="((day.count / chart().limit) * 100 * 174) / 180"></i>
-            @if (days() === 7 || i % 2 === 1) {
-              <span>{{ day.date | date: (days() === 7 ? 'EEE' : 'MMM d') }}</span>
-            }
-            @if (hover() === i) {
-              <strong [class.end]="i > days() - 3" [class.start]="i < 2"
-                >{{ day.date | date: 'MMM d' }} · {{ day.count }} visits<br />Previous ·
-                {{ day.prior }}</strong
-              >
-            }
-          </button>
-        }
-      </div>
+          <b>{{ stat.value }}</b
+          ><small>{{ stat.caption }}</small>
+        </article>
+      }
     </section>
-    <section class="card schedule">
+    <div class="panels">
+      <section class="card analytics">
+        <div class="panel-heading">
+          <h2>Check-in activity</h2>
+          <select
+            class="select"
+            aria-label="Chart period"
+            [value]="days()"
+            #period
+            (change)="days.set(+period.value); hover.set(null)"
+          >
+            <option value="7">Last 7 days</option>
+            <option value="14">Last 14 days</option>
+            <option value="30">Last 30 days</option>
+          </select>
+        </div>
+        <div class="legend"><span>Current period</span><span>Previous period</span></div>
+        <div class="graph" (mouseleave)="hover.set(null)">
+          @for (tick of chart().ticks; track tick; let i = $index) {
+            <div class="rule" [style.top.%]="100 - (25 * (4 - i) * 174) / 180">
+              <span>{{ tick }}</span>
+            </div>
+          }
+          <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#a5e738" stop-opacity=".38" />
+                <stop offset="1" stop-color="#b9f94d" stop-opacity=".02" />
+              </linearGradient>
+            </defs>
+            <path [attr.d]="chart().current + ' L600 180 L0 180 Z'" fill="url(#area)" />
+            <path
+              [attr.d]="chart().previous"
+              fill="none"
+              stroke="#a7b1c0"
+              stroke-width="2"
+              stroke-dasharray="5 6"
+              vector-effect="non-scaling-stroke"
+            />
+            <path
+              [attr.d]="chart().current"
+              fill="none"
+              stroke="#78b822"
+              stroke-width="3"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+          @for (day of chart().data; track day.date; let i = $index) {
+            <button
+              class="point"
+              [style.left.%]="(100 * i) / (days() - 1)"
+              [style.width.%]="100 / days()"
+              (mouseenter)="hover.set(i)"
+              (focus)="hover.set(i)"
+              (blur)="hover.set(null)"
+              (click)="hover.set(i)"
+              [attr.aria-label]="day.date + ': ' + day.count + ' check-ins, previous ' + day.prior"
+            >
+              <i [style.bottom.%]="((day.count / chart().limit) * 100 * 174) / 180"></i>
+              @if (days() === 7 || (days() === 14 ? i % 2 === 1 : i % 5 === 4)) {
+                <span>{{ day.date | date: (days() === 7 ? 'EEE' : 'MMM d') }}</span>
+              }
+              @if (hover() === i) {
+                <strong [class.end]="i > days() - 3" [class.start]="i < 2"
+                  >{{ day.date | date: 'MMM d' }} · {{ day.count }} visits<br />Previous ·
+                  {{ day.prior }}</strong
+                >
+              }
+            </button>
+          }
+        </div>
+      </section>
+      <section class="card schedule">
+        <div class="panel-heading">
+          <h2>Today's classes</h2>
+          <a class="link" routerLink="/classes">View all <app-icon name="arrow" [size]="15" /></a>
+        </div>
+        @for (c of data.sessions; track c.id; let i = $index) {
+          <a class="session" [routerLink]="['/classes', c.id]"
+            ><div class="tile"><app-icon [name]="i % 2 ? 'activity' : 'trainers'" /></div>
+            <div class="details">
+              <b>{{ c.name }}</b
+              ><small>{{ c.startTime }} · {{ c.trainer }}</small>
+            </div>
+            <div class="capacity">
+              <b>{{ c.enrolled }}</b
+              >/{{ c.capacity
+              }}<progress
+                [value]="c.enrolled"
+                [max]="c.capacity"
+                aria-label="Seats taken"
+              ></progress></div
+          ></a>
+        } @empty {
+          <p class="empty">No classes scheduled for today.</p>
+        }
+      </section>
+    </div>
+    <section class="card visits">
       <div class="panel-heading">
-        <h2>Today's classes</h2>
-        <a class="link" routerLink="/classes">View all <app-icon name="arrow" [size]="15" /></a>
+        <h2>Recent check-ins</h2>
+        <button
+          class="link"
+          (click)="visitPage.set(1); expanded.set(!expanded())"
+          [attr.aria-expanded]="expanded()"
+        >
+          {{ expanded() ? 'Show less' : 'View all'
+          }}<app-icon [name]="expanded() ? 'down' : 'arrow'" [size]="15" />
+        </button>
       </div>
-      @for (c of sessions().slice(0, 4); track c.id; let i = $index) {
-        <a class="session" [routerLink]="['/classes', c.id]"
-          ><div class="tile"><app-icon [name]="i % 2 ? 'activity' : 'trainers'" /></div>
-          <div class="details">
-            <b>{{ c.name }}</b><small>{{ c.startTime }} · {{ c.trainer }}</small>
-          </div>
-          <div class="capacity">
-            <b>{{ c.enrolled }}</b>/{{ c.capacity
-            }}<progress
-              [value]="c.enrolled"
-              [max]="c.capacity"
-              aria-label="Seats taken"
-            ></progress></div
-        ></a>
-      } @empty {
-        <p class="empty">No classes scheduled for today.</p>
+      @if (visitPage() > 1 && older.loading()) {
+        <p class="empty" role="status">Loading visits…</p>
+      } @else if (older.error()) {
+        <p class="empty" role="alert">
+          {{ older.error() }} <button class="link" (click)="older.retry()">Retry</button>
+        </p>
+      } @else if (recent(); as visits) {
+        <div class="table-wrap">
+          <table class="responsive-table">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Branch</th>
+                <th>Check-in time</th>
+                <th>Membership</th>
+                <th>Visit</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (
+                entry of visits.items.slice(0, expanded() ? undefined : 3);
+                track entry.visit.id
+              ) {
+                @let v = entry.visit;
+                <tr>
+                  <td>
+                    <a class="person" [routerLink]="['/members', v.memberId]"
+                      ><span class="avatar"
+                        >{{ v.memberName[0] }}{{ v.memberName.split(' ').at(1)?.charAt(0) }}</span
+                      ><b>{{ v.memberName }}</b></a
+                    >
+                  </td>
+                  <td data-label="Branch">{{ v.branch }}</td>
+                  <td data-label="Check-in time">
+                    {{ v.date === data.today ? 'Today' : (v.date | date: 'MMM d') }}, {{ v.time }}
+                  </td>
+                  <td data-label="Membership">{{ entry.planName || '—' }}</td>
+                  <td data-label="Visit"><span class="badge active">Checked in</span></td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td class="empty" colspan="5">No visits recorded yet.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (expanded()) {
+          <app-paginator
+            [total]="visits.total"
+            [page]="visitPage()"
+            [pageSize]="10"
+            (pageChange)="visitPage.set($event)"
+          />
+        }
       }
     </section>
   </div>
-  <section class="card visits">
-    <div class="panel-heading">
-      <h2>Recent check-ins</h2>
-      <button class="link" (click)="expanded.set(!expanded())" [attr.aria-expanded]="expanded()">
-        {{ expanded() ? 'Show less' : 'View all'
-        }}<app-icon [name]="expanded() ? 'down' : 'arrow'" [size]="15" />
-      </button>
-    </div>
-    <div class="table-wrap">
-      <table class="responsive-table">
-        <thead>
-          <tr>
-            <th>Member</th>
-            <th>Branch</th>
-            <th>Check-in time</th>
-            <th>Membership</th>
-            <th>Visit</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (v of checkins.recent().slice(0, expanded() ? undefined : 3); track v.id) {
-            <tr>
-              <td>
-                <a class="person" [routerLink]="['/members', v.memberId]"
-                  ><span class="avatar"
-                    >{{ v.memberName[0] }}{{ v.memberName.split(' ').at(1)?.charAt(0) }}</span
-                  ><b>{{ v.memberName }}</b></a
-                >
-              </td>
-              <td data-label="Branch">{{ v.branch }}</td>
-              <td data-label="Check-in time">
-                {{ v.date === today ? 'Today' : (v.date | date: 'MMM d') }}, {{ v.time }}
-              </td>
-              <td data-label="Membership">{{ membership(v.memberId) }}</td>
-              <td data-label="Visit"><span class="badge active">Checked in</span></td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="empty" colspan="5">No visits recorded yet.</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
-</div>
+}
