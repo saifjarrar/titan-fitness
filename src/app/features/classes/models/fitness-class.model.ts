@@ -4,6 +4,7 @@ export interface FitnessClass {
   id: string;
   name: string;
   branch: string;
+  trainerId: string | null;
   trainer: string;
   studio: string;
   date: string;
