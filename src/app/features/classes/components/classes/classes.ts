@@ -1,7 +1,8 @@
+import { Paginator } from '../../../../shared/components/paginator/paginator';
 import { DatePipe } from '@angular/common';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { BookingService } from '../../services/booking.service';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ClassService } from '../../services/class.service';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
@@ -9,32 +10,18 @@ import { StatusBadge } from '../../../../shared/components/status-badge/status-b
 @Component({
   standalone: true,
   selector: 'app-classes',
-  imports: [DatePipe, Icon, RouterLink, StatusBadge],
+  imports: [Paginator, DatePipe, Icon, RouterLink, StatusBadge],
   templateUrl: './classes.html',
   styleUrl: './classes.css',
 })
 export class Classes {
   readonly booking = inject(BookingService);
-  private readonly schedule = inject(ClassService).data;
-  readonly branch = signal('');
-  readonly date = signal('');
-  readonly branches = computed(() => [
-    ...new Set(this.schedule().map((session) => session.branch)),
-  ]);
-  readonly classes = computed(() =>
-    this.schedule()
-      .filter(
-        (session) =>
-          (!this.branch() || session.branch === this.branch()) &&
-          (!this.date() || session.date === this.date()),
-      )
-      .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime)),
-  );
-  readonly bookings = computed(() =>
-    this.classes().reduce((sum, session) => sum + session.enrolled, 0),
-  );
+  readonly schedule = inject(ClassService).schedule();
+  readonly classes = computed(() => this.schedule.data().items);
+  readonly branch = this.schedule.branch;
+  readonly date = this.schedule.date;
   readonly fillRate = computed(() => {
-    const capacity = this.classes().reduce((sum, session) => sum + session.capacity, 0);
-    return capacity ? Math.round((this.bookings() * 100) / capacity) : 0;
+    const { capacity, bookings } = this.schedule.data();
+    return capacity ? Math.round((bookings * 100) / capacity) : 0;
   });
 }
