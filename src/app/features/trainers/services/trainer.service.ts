@@ -1,14 +1,17 @@
-import { Injectable, signal, computed } from '@angular/core';
 import { of } from 'rxjs';
-import { paginate, updateById } from '../../../shared/utils/collection';
+import { updateById } from '../../../shared/utils/collection';
+import { Injectable, signal, computed } from '@angular/core';
+
+import { paginate } from '../../../shared/utils/collection';
 import { Trainer } from '../models/trainer.model';
 import { ApiList } from '../../../core/models/api-list.model';
-import trainersData from '../../../../assets/data/trainers.json';
+import { ApiCollection } from '../../../core/services/api-collection';
 
 @Injectable({ providedIn: 'root' })
-export class TrainerService {
-  private data = signal<Trainer[]>([...trainersData]);
-  readonly records = this.data.asReadonly();
+export class TrainerService extends ApiCollection<Trainer> {
+  constructor() {
+    super('/api/trainers');
+  }
   page = signal(1);
   pageSize = signal(5);
   search = signal('');
@@ -31,7 +34,7 @@ export class TrainerService {
 
   readonly results = computed<ApiList<Trainer>>(() => {
     const search = this.search().toLowerCase().trim();
-    const filtered = this.data().filter(
+    const filtered = this.records().filter(
       (trainer) =>
         (!search ||
           trainer.name.toLowerCase().includes(search) ||
@@ -43,12 +46,8 @@ export class TrainerService {
     return paginate(filtered, this.page(), this.pageSize());
   });
 
-  list() {
-    return of(this.results());
-  }
-
   get(id: string) {
-    return of(this.data().find((trainer) => trainer.id === id) ?? null);
+    return of(this.items().find((trainer) => trainer.id === id) ?? null);
   }
 
   create(trainer: Partial<Trainer>) {
@@ -61,11 +60,11 @@ export class TrainerService {
       phone: trainer.phone ?? '',
       isActive: trainer.isActive ?? true,
     };
-    this.data.update((items) => [...items, newTrainer]);
+    this.items.update((items) => [...items, newTrainer]);
     return of(newTrainer);
   }
 
   update(id: string, changes: Partial<Trainer>) {
-    return updateById(this.data, id, changes);
+    return updateById(this.items, id, changes);
   }
 }
