@@ -2,89 +2,80 @@
   @if (member(); as m) {
     <div class="page-header">
       <div>
-        <a class="link" routerLink="/members">← Back to Members</a>
-        <h1 class="page-title">Member Profile</h1>
+        <a class="link" routerLink="/members">← All members</a>
+        <h1 class="page-title">Member profile</h1>
       </div>
-      <button class="btn" (click)="editProfile(m)">Edit Profile</button>
+      <button class="btn primary" (click)="editProfile(m)">Edit profile</button>
     </div>
     <div class="two-col">
-      <div>
+      <div class="grid">
         <section class="card section-card">
-          <div style="display: flex; justify-content: space-between">
-            <div>
-              <div style="width: 80px; height: 80px; background: #dfe5ef; border-radius: 5px"></div>
-              <h2>{{ m.name }}</h2>
-              <div class="muted">ID: {{ m.id }}</div>
+          <div class="row identity">
+            <div class="person">
+              <span class="avatar">{{ m.name[0] }}</span>
+              <div>
+                <h2>{{ m.name }}</h2>
+                <small>{{ m.id }}</small>
+              </div>
             </div>
             <app-status-badge [status]="m.status" />
           </div>
-          <div class="row-list" style="margin-top: 15px">
-            <div class="row">✉ {{ m.email }}</div>
-            <div class="row">☎ {{ m.phone }}</div>
-            <div class="row">⌖ {{ m.address }}</div>
-            <div class="row">▣ Joined: {{ m.joinedDate | date }}</div>
+          <div class="contacts">
+            <div><small>Email</small>{{ m.email }}</div>
+            <div><small>Phone</small>{{ m.phone || 'Not provided' }}</div>
+            <div><small>Home branch</small>{{ m.branch }}</div>
+            <div><small>Joined</small>{{ m.joinedDate | date: 'mediumDate' }}</div>
+            <div><small>Address</small>{{ m.address || 'Not provided' }}</div>
           </div>
         </section>
-        <section class="card section-card" style="margin-top: 16px">
-          <h2 class="section-title">Current Plan</h2>
-          <h3>{{ m.planName }}</h3>
-          <b>{{ m.planPrice | currency }} / year</b>
-          <p class="muted">Renews {{ m.planEndDate | date }}</p>
-          <a class="btn" [routerLink]="['/members', m.id, 'freeze']">Freeze Membership</a>
-        </section>
-      </div>
-      <div>
         <section class="card section-card">
-          <h2 class="section-title">Freezes Used</h2>
-          <b>{{ m.freezesUsed }} / {{ m.maxFreezes }}</b>
-          <p class="muted">{{ m.freezesUsed | freezeAllowance: m.maxFreezes }}</p>
-        </section>
-        <section class="card section-card" style="margin-top: 16px">
-          <h2 class="section-title">Guest Passes</h2>
-
-          <div style="display: flex; justify-content: space-between; align-items: center">
-            <b>{{ m.guestPassesUsed }} / {{ m.guestPassQuota }}</b>
-          </div>
-
-          <!-- Progress Bar -->
-          <div
-            style="
-              width: 100%;
-              height: 5px;
-              background: #e3e7ee;
-              border-radius: 5px;
-              margin-top: 12px;
-              overflow: hidden;
-            "
-          >
-            <div
-              style="
-                height: 100%;
-                background: #4058b8;
-                border-radius: 5px;
-                transition: width 0.3s ease;
-              "
-              [style.width.%]="
-                m.guestPassQuota > 0 ? (m.guestPassesUsed / m.guestPassQuota) * 100 : 0
-              "
-            ></div>
-          </div>
-
-          <p class="muted" style="text-align: right; font-size: 11px">
-            {{ m.guestPassQuota - m.guestPassesUsed }} passes remaining
-          </p>
-        </section>
-        <section class="card section-card" style="margin-top: 16px">
-          <h2 class="section-title">Recent Activity</h2>
-          <div class="row-list">
-            <div class="row">Facility Check-in <span>Today, 06:45 AM</span></div>
-            <div class="row">Class Attendance <span>Oct 18, 05:30 PM</span></div>
-            <div class="row">Facility Check-in <span>Oct 16, 06:40 AM</span></div>
-          </div>
+          <h2 class="section-title">Recent visits</h2>
+          @for (v of visits(); track v.id) {
+            <div class="row">
+              <span>{{ v.branch }}</span><span class="muted"
+                >{{ v.date | date: 'mediumDate' }} · {{ v.time }}</span
+              >
+            </div>
+          } @empty {
+            <p class="muted">No visits recorded.</p>
+          }
         </section>
       </div>
+      <aside class="grid">
+        <section class="card section-card membership">
+          <small>Membership</small>
+          <h2>{{ m.planName || 'No plan assigned' }}</h2>
+          <div class="row">
+            <span>Plan price</span><b>{{ m.planPrice | currency }}</b>
+          </div>
+          <div class="row">
+            <span>End date</span><b>{{ m.planEndDate | date: 'mediumDate' }}</b>
+          </div>
+          @if (m.freeze; as freeze) {
+            <div class="row">
+              <span>Freeze starts</span
+              ><b>{{ freeze.startDate | date }} ({{ freeze.days }} days)</b>
+            </div>
+          } @else if (
+            m.status === 'Active' && m.planEndDate && m.freezesUsed < m.maxFreezes && hasFreeze()
+          ) {
+            <a class="btn" [routerLink]="['/members', m.id, 'freeze']">Freeze membership</a>
+          }
+        </section>
+        <section class="card section-card">
+          <h2 class="section-title">Plan usage</h2>
+          <div class="row">
+            <span>Freezes used</span><b>{{ m.freezesUsed }} / {{ m.maxFreezes }}</b>
+          </div>
+          <div class="row">
+            <span>Guest passes used</span><b>{{ m.guestPassesUsed }} / {{ m.guestPassQuota }}</b>
+          </div>
+        </section>
+      </aside>
     </div>
   } @else {
-    <div class="empty">Member not found.</div>
+    <p class="empty">
+      Member not found. <a class="link" routerLink="/members">Return to members</a>
+    </p>
   }
 </div>
