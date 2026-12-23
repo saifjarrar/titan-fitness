@@ -3,6 +3,26 @@
   <p class="muted">Choose an active member to record their visit.</p>
   <div class="body">
     <div class="field">
+      <label for="member-search">Find active member</label>
+      <input
+        id="member-search"
+        type="search"
+        class="input"
+        maxlength="150"
+        placeholder="Name or ID · up to 30 matches"
+        #lookup
+        (input)="options.search.set(lookup.value); memberId.set('')"
+      />
+      @if (options.loading()) {
+        <p role="status">Loading members…</p>
+      } @else if (options.error()) {
+        <p role="alert">
+          {{ options.error() }}
+          <button type="button" class="link" (click)="options.retry()">Retry</button>
+        </p>
+      } @else if (!options.data().length) {
+        <small>No active members found.</small>
+      }
       <label for="visit-member">Member *</label
       ><select
         class="select"
