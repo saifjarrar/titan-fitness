@@ -15,7 +15,7 @@ import { StatusBadge } from '../../../../shared/components/status-badge/status-b
 })
 export class Classes {
   readonly booking = inject(BookingService);
-  private readonly schedule = inject(ClassService).data.asReadonly();
+  private readonly schedule = inject(ClassService).data;
   readonly branch = signal('');
   readonly date = signal('');
   readonly branches = computed(() => [
