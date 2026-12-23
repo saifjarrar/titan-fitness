@@ -1,14 +1,17 @@
-import { Injectable, signal, computed } from '@angular/core';
 import { of } from 'rxjs';
-import { paginate, updateById } from '../../../shared/utils/collection';
+import { updateById } from '../../../shared/utils/collection';
+import { Injectable, signal, computed } from '@angular/core';
+import { EMPTY, expand, map, reduce, tap } from 'rxjs';
+import { paginate } from '../../../shared/utils/collection';
 import { Plan } from '../models/plan.model';
 import { ApiList } from '../../../core/models/api-list.model';
-import plansData from '../../../../assets/data/plans.json';
+import { ApiCollection } from '../../../core/services/api-collection';
 
 @Injectable({ providedIn: 'root' })
-export class PlanService {
-  private data = signal<Plan[]>([...plansData]);
-  readonly records = this.data.asReadonly();
+export class PlanService extends ApiCollection<Plan> {
+  constructor() {
+    super('/api/plans');
+  }
   page = signal(1);
   pageSize = signal(5);
   search = signal('');
@@ -31,7 +34,7 @@ export class PlanService {
 
   readonly results = computed<ApiList<Plan>>(() => {
     const search = this.search().toLowerCase().trim();
-    const filtered = this.data().filter(
+    const filtered = this.records().filter(
       (plan) =>
         (!search || plan.name.toLowerCase().includes(search)) &&
         (!this.duration() || String(plan.durationMonths) === this.duration()) &&
@@ -41,12 +44,21 @@ export class PlanService {
     return paginate(filtered, this.page(), this.pageSize());
   });
 
-  list() {
-    return of(this.results());
+  override load() {
+    const pageSize = 200;
+    const page = (number: number) =>
+      this.http.get<ApiList<Plan>>(this.url, { params: { page: number, pageSize } });
+    return page(1).pipe(
+      expand((result, index) =>
+        result.items.length && (index + 1) * pageSize < result.total ? page(index + 2) : EMPTY,
+      ),
+      map((result) => result.items),
+      reduce((items, chunk) => items.concat(chunk), [] as Plan[]),
+      tap((items) => this.items.set(items)),
+    );
   }
-
   get(id: string) {
-    return of(this.data().find((plan) => plan.id === id) ?? null);
+    return of(this.items().find((plan) => plan.id === id) ?? null);
   }
 
   create(plan: Partial<Plan>) {
@@ -61,11 +73,11 @@ export class PlanService {
       guestPassQuota: plan.guestPassQuota ?? 0,
       accessScope: plan.accessScope ?? 'All Branches',
     };
-    this.data.update((items) => [...items, newPlan]);
+    this.items.update((items) => [...items, newPlan]);
     return of(newPlan);
   }
 
   update(id: string, changes: Partial<Plan>) {
-    return updateById(this.data, id, changes);
+    return updateById(this.items, id, changes);
   }
 }
