@@ -1,37 +1,141 @@
 <section>
   <header>
-    <h2>Manager access</h2>
-    <button aria-label="Close" (click)="dialog.close()">×</button>
-  </header>
-  <p class="muted">{{ auth.session()?.email }}</p>
-  <button class="btn" [disabled]="state.saving()" (click)="changePassword()">
-    Email a password change code
-  </button>
-  <hr />
-  <h3>Invite a manager</h3>
-  <p class="muted">
-    Only invite trusted staff. After verifying their email they will have full manager access.
-  </p>
-  <form (submit)="$event.preventDefault(); invite(address.value)">
-    <div class="field">
-      <label for="invite-email">Manager email</label>
-      <input
-        type="email"
-        required
-        id="invite-email"
-        #address
-        maxlength="150"
-        autocomplete="off"
-        class="input"
-      />
+    <div>
+      <small>TITAN FITNESS</small>
+      <h2>{{ managing() ? 'Manager accounts' : 'My profile' }}</h2>
     </div>
-    <button type="submit" class="btn primary" [disabled]="state.saving()">Send invitation</button>
-  </form>
+    <button type="button" class="close" aria-label="Close" (click)="dialog.close()">×</button>
+  </header>
+  @if (owner) {
+    <nav aria-label="Account views">
+      <button
+        [attr.aria-pressed]="!managing()"
+        (click)="showAccounts(false)"
+        [disabled]="state.saving()"
+      >
+        Profile
+      </button>
+      <button
+        [attr.aria-pressed]="managing()"
+        (click)="showAccounts(true)"
+        [disabled]="state.saving()"
+      >
+        Accounts
+      </button>
+    </nav>
+  }
   @if (notice()) {
-    <p role="status">{{ notice() }}</p>
+    <p class="success" role="status">{{ notice() }}</p>
   }
   @if (error()) {
-    <p role="alert" class="error">{{ error() }}</p>
+    <p class="error" role="alert">{{ error() }}</p>
   }
-  <button class="btn" (click)="auth.logout()" [disabled]="state.saving()">Sign out</button>
+  @if (!managing()) {
+    <div class="identity">
+      <span class="avatar">{{ auth.session()?.email?.slice(0, 2)?.toUpperCase() }}</span>
+      <div>
+        <h3>{{ auth.session()?.email }}</h3>
+        <p>{{ owner ? 'Owner' : 'Gym manager' }} · Verified email</p>
+      </div>
+    </div>
+    <h3>Account security</h3>
+    <p class="muted">Password changes require a verification code sent to your email.</p>
+    <button class="btn primary full" [disabled]="state.saving()" (click)="changePassword()">
+      Email a password change code
+    </button>
+    <button class="btn full" (click)="auth.logout()" [disabled]="state.saving()">Sign out</button>
+  } @else if (selected(); as account) {
+    <div class="confirm">
+      <h3>{{ account.disabled ? 'Enable account?' : 'Disable account?' }}</h3>
+      <strong>{{ account.email }}</strong>
+      <p>
+        {{
+          account.disabled
+            ? account.verified
+              ? 'This manager will be able to sign in again.'
+              : 'Send a new invitation after enabling this account.'
+            : 'Access will stop on the next request. Existing sessions and verification codes will be revoked. Account records will be kept.'
+        }}
+      </p>
+      <div class="actions">
+        <button class="btn" (click)="confirm(null)" [disabled]="state.saving()">Cancel</button>
+        <button
+          class="btn primary"
+          [class.danger]="!account.disabled"
+          (click)="changeAccess(account)"
+          [disabled]="state.saving()"
+        >
+          {{ account.disabled ? 'Enable account' : 'Disable account' }}
+        </button>
+      </div>
+    </div>
+  } @else {
+    <form (submit)="$event.preventDefault(); invite(address)">
+      <label for="invite-email">Invite a manager</label>
+      <div class="invite">
+        <input
+          id="invite-email"
+          class="input"
+          required
+          type="email"
+          maxlength="150"
+          autocomplete="off"
+          placeholder="name@example.com"
+          #address
+        />
+        <button class="btn primary" type="submit" [disabled]="state.saving()">
+          Send invitation
+        </button>
+      </div>
+      <p class="muted">Only invite trusted staff. Invitations require email verification.</p>
+    </form>
+    <label for="account-search">Find an account</label>
+    <input
+      id="account-search"
+      class="input"
+      type="search"
+      placeholder="Search by email"
+      [value]="search()"
+      #filter
+      (input)="search.set(filter.value)"
+    />
+    @if (accounts.loading()) {
+      <p role="status">Loading accounts…</p>
+    } @else if (accounts.error()) {
+      <p role="alert">
+        {{ accounts.error() }} <button class="link" (click)="accounts.retry()">Retry</button>
+      </p>
+    } @else {
+      @for (account of matches(); track account.id) {
+        <article>
+          <div>
+            <strong>{{ account.email }}</strong>
+            <p [class.blocked]="account.disabled">
+              {{
+                account.isOwner
+                  ? 'Owner · You'
+                  : account.disabled
+                    ? 'Disabled'
+                    : account.verified
+                      ? 'Active manager'
+                      : 'Invitation pending'
+              }}
+            </p>
+          </div>
+          @if (!account.isOwner) {
+            <button
+              class="btn"
+              [attr.aria-label]="(account.disabled ? 'Enable ' : 'Disable ') + account.email"
+              [disabled]="state.saving()"
+              (click)="confirm(account)"
+            >
+              {{ account.disabled ? 'Enable' : 'Disable' }}
+            </button>
+          }
+        </article>
+      } @empty {
+        <p class="muted">No matching accounts.</p>
+      }
+    }
+  }
 </section>
