@@ -1,35 +1,140 @@
 section {
-  padding: 26px;
+  padding: clamp(16px, 4vw, 28px);
   overflow-wrap: anywhere;
+  color: var(--ink);
 }
-header {
+header,
+article,
+.identity,
+.invite,
+.actions,
+nav {
   display: flex;
   align-items: center;
+  gap: 12px;
+}
+header,
+article {
   justify-content: space-between;
 }
-header button {
-  font-size: 25px;
+header {
+  margin-bottom: 20px;
+}
+small {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+}
+.close {
+  font-size: 24px;
   width: 44px;
   height: 44px;
+  border-radius: 50%;
+  background: var(--bg);
 }
-hr {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 22px 0;
+nav {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 22px;
+  gap: 4px;
+}
+nav button {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+nav button[aria-pressed='true'] {
+  background: var(--navy);
+  color: white;
+}
+.identity {
+  background: var(--navy);
+  color: white;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+.avatar {
+  background: var(--lime);
+  color: var(--ink);
+  border-radius: 50%;
+  flex: 0 0 46px;
+  line-height: 46px;
+  text-align: center;
+  font-weight: 800;
+}
+.identity p {
+  color: #ccd1da;
+  margin: 4px 0 0;
+}
+label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+form {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.input {
+  width: 100%;
+  min-width: 0;
+}
+.btn {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.full {
+  width: 100%;
+  margin-top: 10px;
 }
 p {
   margin: 8px 0 16px;
 }
-.btn {
-  width: 100%;
-  margin: 8px 0;
+article {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
 }
-form {
-  margin-bottom: 14px;
+article p {
+  color: var(--green);
+  font-size: 13px;
+  margin: 4px 0 0;
 }
-p[role='status'] {
-  color: #205822;
+article .blocked,
+.error {
+  color: var(--red);
+}
+.danger,
+.danger:hover:not(:disabled) {
+  background: var(--red);
+  color: white;
+}
+.success {
   background: #eff7e5;
-  padding: 14px;
+  color: var(--green);
+  padding: 12px;
   border-radius: 10px;
+}
+.confirm strong {
+  display: block;
+  margin-top: 12px;
+}
+.actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+@media (max-width: 520px) {
+  .invite {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .identity {
+    padding: 14px;
+  }
+  .actions button {
+    flex: 1;
+  }
 }
