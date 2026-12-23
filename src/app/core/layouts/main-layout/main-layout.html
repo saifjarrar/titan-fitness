@@ -58,11 +58,13 @@
     <div class="side-end">
       <button
         class="account"
-        (click)="manageAccess()"
-        aria-label="Manager access"
-        title="Manager access"
+        (click)="manageAccess(true)"
+        [attr.aria-label]="auth.session()?.isOwner ? 'Manage accounts' : 'My profile'"
+        [title]="auth.session()?.isOwner ? 'Manage accounts' : 'My profile'"
       >
-        <app-icon name="members" /><span>Manager access</span>
+        <app-icon name="members" /><span>{{
+          auth.session()?.isOwner ? 'Accounts' : 'My profile'
+        }}</span>
       </button>
       <button class="account" (click)="auth.logout()" aria-label="Sign out" title="Sign out">
         <app-icon name="arrow" /><span>Sign out</span>
@@ -170,11 +172,14 @@
         type="button"
         class="person"
         (click)="manageAccess()"
-        title="Manager access"
-        aria-label="Manager access"
+        title="My profile"
+        aria-label="My profile"
       >
         <span class="avatar">{{ auth.session()?.email?.slice(0, 2)?.toUpperCase() }}</span>
-        <div class="identity">{{ auth.session()?.email }}<small>Gym manager</small></div>
+        <div class="identity">
+          {{ auth.session()?.email
+          }}<small>{{ auth.session()?.isOwner ? 'Owner' : 'Gym manager' }}</small>
+        </div>
       </button>
     </header>
     <main>
