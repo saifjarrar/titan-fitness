@@ -152,6 +152,10 @@
               <td data-label="Membership">{{ membership(v.memberId) }}</td>
               <td data-label="Visit"><span class="badge active">Checked in</span></td>
             </tr>
+          } @empty {
+            <tr>
+              <td class="empty" colspan="5">No visits recorded yet.</td>
+            </tr>
           }
         </tbody>
       </table>
