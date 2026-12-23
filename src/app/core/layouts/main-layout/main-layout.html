@@ -1,53 +1,159 @@
-<div class="shell">
+<div class="shell" [class.mini]="collapsed() && !mobile()">
   @if (menuOpen()) {
-    <div class="backdrop" (click)="menuOpen.set(false)"></div>
+    <button tabindex="-1" class="backdrop" aria-label="Dismiss menu" (click)="dismiss()"></button>
   }
-  <aside class="sidebar" [class.open]="menuOpen()">
-    <a
-      routerLink="/dashboard"
-      class="brand"
-      (click)="menuOpen.set(false)"
-      aria-label="Titan Fitness dashboard"
-      ><div class="brand-mark">✦</div>
-      <div><b>Titan Fitness</b><small>STAFF PORTAL</small></div></a
+  <aside
+    id="sidebar"
+    aria-label="Workspace navigation"
+    [class.open]="menuOpen()"
+    [attr.inert]="mobile() && !menuOpen() ? '' : null"
+  >
+    <a class="brand" routerLink="/dashboard" aria-label="Titan Fitness home" (click)="dismiss()">
+      <svg width="39" height="35" viewBox="0 0 44 38" fill="currentColor" aria-hidden="true">
+        <path d="M5 3h38l-4 8H1zM15 15h10L15 36H5zM28 15h9l-4 8h-9z" />
+      </svg>
+      <span>TITAN <em>FITNESS</em></span></a
     >
-    <button type="button" class="checkin-btn" aria-label="New check-in" (click)="openCheckin()">
-      <span>＋</span> <span class="label">New Check-in</span>
+    <button class="mobile close" #closeButton aria-label="Close navigation" (click)="dismiss()">
+      <app-icon name="close" />
     </button>
-    <nav aria-label="Main navigation" (click)="menuOpen.set(false)">
-      <a routerLink="/dashboard" routerLinkActive="selected">▦ <span>Dashboard</span></a>
-      <a routerLink="/members" routerLinkActive="selected">♙ <span>Members</span></a>
-      <a routerLink="/classes" routerLinkActive="selected">⚒ <span>Classes</span></a>
-      <a routerLink="/trainers" routerLinkActive="selected">♟ <span>Trainers</span></a>
-      <a routerLink="/plans" routerLinkActive="selected">▤ <span>Plans</span></a>
+    <button
+      class="checkin btn primary"
+      (click)="openCheckin()"
+      aria-label="New check-in"
+      title="New check-in"
+    >
+      <app-icon name="checkin" /><span>New check-in</span>
+    </button>
+    <nav aria-label="Main navigation">
+      <small>Workspace</small>
+      @for (tab of navigation; track tab.path) {
+        <a
+          [routerLink]="'/' + tab.path"
+          routerLinkActive="selected"
+          ariaCurrentWhenActive="page"
+          [attr.aria-label]="tab.text"
+          [title]="tab.text"
+          (click)="dismiss()"
+          ><app-icon [name]="tab.path" /><span>{{ tab.text }}</span></a
+        >
+      }
     </nav>
-  </aside>
-  <main #main class="main">
-    <header class="topbar">
-      <button
-        type="button"
-        class="menu-btn"
-        aria-label="Toggle menu"
-        [attr.aria-expanded]="menuOpen()"
-        (click)="menuOpen.set(!menuOpen())"
+    <nav aria-label="Shortcuts">
+      <small>Shortcuts</small
+      ><a
+        routerLink="/classes/new"
+        aria-label="Schedule class"
+        title="Schedule class"
+        (click)="dismiss()"
+        ><app-icon name="plus" /><span>Schedule class</span></a
+      ><a
+        routerLink="/classes/book-session-member"
+        aria-label="Book session"
+        title="Book session"
+        (click)="dismiss()"
+        ><app-icon name="ticket" /><span>Book session</span></a
       >
-        <span></span><span></span><span></span>
+    </nav>
+    <div class="side-end">
+      <div class="demo" title="Demo data resets on refresh">
+        <app-icon name="info" [size]="17" /><span
+          >Demo workspace<small>Changes reset on refresh</small></span
+        >
+      </div>
+      <button
+        class="shrink"
+        (click)="collapsed.set(!collapsed())"
+        [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      >
+        <app-icon name="panel" [size]="18" /><span>Collapse sidebar</span>
       </button>
-      <div class="branch">Downtown Branch</div>
-      <input
-        class="global-search"
-        placeholder="Search members, classes..."
-        aria-label="Global search"
-        [(ngModel)]="searchText"
-        (ngModelChange)="onSearchInput($event)"
-      />
-      <div class="top-icons" aria-hidden="true">♧　□　●</div>
+    </div>
+  </aside>
+  <div class="main" [attr.inert]="menuOpen() ? '' : null">
+    <header>
+      <button
+        class="mobile"
+        #navToggle
+        aria-label="Open navigation"
+        title="Open menu"
+        aria-controls="sidebar"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="openMenu()"
+      >
+        <app-icon name="menu" />
+      </button>
+      <div class="lookup">
+        <app-icon name="search" /><input
+          #search
+          type="search"
+          [placeholder]="mobile() ? 'Search…' : 'Search members, classes, trainers…'"
+          aria-label="Search all records"
+          autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="matches"
+          [attr.aria-expanded]="!!query().trim()"
+          [attr.aria-activedescendant]="results().length ? 'result-' + selected() : null"
+          [value]="query()"
+          (input)="query.set(search.value); selected.set(0)"
+          (keydown.arrowdown)="move(1, $event)"
+          (keydown.arrowup)="move(-1, $event)"
+          (keydown.enter)="choose()"
+          (keydown.tab)="query.set('')"
+        />
+        <kbd>Ctrl K</kbd>
+        @if (query().trim()) {
+          <div class="pop" id="matches" role="listbox">
+            @for (item of results(); track item.link; let i = $index) {
+              <a
+                [id]="'result-' + i"
+                role="option"
+                [attr.aria-selected]="selected() === i"
+                [routerLink]="item.link"
+                (click)="dismiss()"
+                >{{ item.label }}<small>{{ item.detail }}</small></a
+              >
+            } @empty {
+              <p role="status">No matching records</p>
+            }
+          </div>
+        }
+      </div>
+      <div class="alerts">
+        <button
+          aria-label="Notifications"
+          [attr.aria-expanded]="noticesOpen()"
+          (click)="noticesOpen.set(!noticesOpen())"
+        >
+          <app-icon name="bell" [size]="21" />
+          @if (workspace.reminders().length) {
+            <i></i>
+          }
+        </button>
+        @if (noticesOpen()) {
+          <div class="pop">
+            <b>Needs attention</b>
+            @for (item of workspace.reminders(); track item.link) {
+              <a [routerLink]="item.link" (click)="dismiss()"
+                >{{ item.label }}<small>{{ item.detail }}</small></a
+              >
+            } @empty {
+              <p>You're all caught up.</p>
+            }
+          </div>
+        }
+      </div>
+      <div class="person">
+        <span class="avatar">AM</span>
+        <div>Alex Morgan<small>Gym manager</small></div>
+      </div>
     </header>
-    <router-outlet />
-  </main>
+    <main><router-outlet /></main>
+  </div>
 </div>
-<div class="toast-region" aria-live="polite">
+<div role="status" aria-live="polite">
   @if (toast.message()) {
-    <div class="toast">{{ toast.message() }}</div>
+    <div class="toast"><app-icon name="check" /> {{ toast.message() }}</div>
   }
 </div>
