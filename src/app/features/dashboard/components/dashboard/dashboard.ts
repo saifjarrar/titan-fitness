@@ -19,7 +19,7 @@ export class Dashboard {
   private readonly dialog = inject(MatDialog);
   readonly checkins = inject(CheckInService);
   readonly members = inject(MemberService).records;
-  readonly schedule = inject(ClassService).data.asReadonly();
+  readonly schedule = inject(ClassService).data;
   readonly today = localDate();
   readonly days = signal(7);
   readonly expanded = signal(false);
