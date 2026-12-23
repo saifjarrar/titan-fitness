@@ -44,7 +44,7 @@ export class NewCheckinDialog {
     this.checkins
       .create({
         memberId: member.id,
-        memberName: member.name,
+
         date,
         time,
         branch: this.branch(),
