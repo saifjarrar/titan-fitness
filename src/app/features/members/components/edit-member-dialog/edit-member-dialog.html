@@ -27,11 +27,8 @@
         class="input"
         type="email"
         [ngModel]="email()"
-        (ngModelChange)="email.set($event); duplicate.set(false)"
+        (ngModelChange)="email.set($event)"
       />
-      @if (duplicate()) {
-        <small class="error" role="alert">This email is already assigned to another record.</small>
-      }
     </div>
 
     <div class="field">
