@@ -1,5 +1,3 @@
-import { of } from 'rxjs';
-import { updateById } from '../../../shared/utils/collection';
 import { Injectable, signal, computed } from '@angular/core';
 
 import { paginate } from '../../../shared/utils/collection';
@@ -47,24 +45,12 @@ export class TrainerService extends ApiCollection<Trainer> {
   });
 
   get(id: string) {
-    return of(this.items().find((trainer) => trainer.id === id) ?? null);
+    return this.fetch(id);
   }
-
-  create(trainer: Partial<Trainer>) {
-    const newTrainer: Trainer = {
-      id: `t${Date.now()}`,
-      name: trainer.name ?? '',
-      specialty: trainer.specialty ?? '',
-      branch: trainer.branch ?? 'Downtown Branch',
-      email: trainer.email ?? '',
-      phone: trainer.phone ?? '',
-      isActive: trainer.isActive ?? true,
-    };
-    this.items.update((items) => [...items, newTrainer]);
-    return of(newTrainer);
+  create(input: Omit<Trainer, 'id'>) {
+    return this.save(input);
   }
-
-  update(id: string, changes: Partial<Trainer>) {
-    return updateById(this.items, id, changes);
+  update(id: string, input: Omit<Trainer, 'id'>) {
+    return this.save(input, id);
   }
 }
