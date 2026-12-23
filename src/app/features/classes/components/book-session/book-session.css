@@ -1,1 +1,14 @@
-/* Component-specific styles. */
+.form-page {
+  max-width: 740px;
+}
+.field,
+p.error,
+.success {
+  margin-top: 18px;
+}
+.success {
+  background: #e4f7df;
+  color: var(--green);
+  padding: 14px;
+  border-radius: 10px;
+}
