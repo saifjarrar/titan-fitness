@@ -1,4 +1,4 @@
-<div class="page">
+<div class="page form-page">
   <a class="link" routerLink="/trainers">← Back to Trainers</a>
   <div class="page-header" style="margin-top: 8px">
     <div>
@@ -8,11 +8,17 @@
       <p class="page-subtitle">Create, view or update trainer information.</p>
     </div>
   </div>
-  <section class="card section-card">
+  <form appValidate ngNoForm (validSubmit)="save()" class="card section-card">
+    @if (!isView()) {
+      <p class="form-hint">Fields marked * are required.</p>
+    }
     <div class="form-grid">
       <div class="field">
-        <label>Name *</label
+        <label for="trainer-details-name">Name *</label
         ><input
+          id="trainer-details-name"
+          required
+          maxlength="100"
           class="input"
           [ngModel]="name()"
           (ngModelChange)="name.set($event)"
@@ -20,8 +26,11 @@
         />
       </div>
       <div class="field">
-        <label>Specialty *</label
+        <label for="trainer-details-specialty">Specialty *</label
         ><input
+          id="trainer-details-specialty"
+          required
+          maxlength="100"
           class="input"
           [ngModel]="specialty()"
           (ngModelChange)="specialty.set($event)"
@@ -29,8 +38,10 @@
         />
       </div>
       <div class="field">
-        <label>Branch *</label
+        <label for="trainer-details-branch">Branch *</label
         ><select
+          id="trainer-details-branch"
+          required
           class="select"
           [ngModel]="branch()"
           (ngModelChange)="branch.set($event)"
@@ -41,18 +52,33 @@
         </select>
       </div>
       <div class="field">
-        <label>Email</label
+        <label for="trainer-details-email">Email *</label
         ><input
+          id="trainer-details-email"
+          required
+          maxlength="150"
+          pattern=".+@.+[.].+"
+          title="Use an email like name@example.com."
+          autocomplete="email"
           class="input"
           type="email"
           [ngModel]="email()"
-          (ngModelChange)="email.set($event)"
+          (ngModelChange)="email.set($event); duplicate.set(false)"
           [readonly]="isView()"
         />
+        @if (duplicate()) {
+          <small class="error" role="alert"
+            >This email is already assigned to another record.</small
+          >
+        }
       </div>
       <div class="field">
-        <label>Phone</label
+        <label for="trainer-details-phone">Phone</label
         ><input
+          id="trainer-details-phone"
+          type="tel"
+          maxlength="30"
+          title="Use 7 to 15 digits, with an optional country code."
           class="input"
           [ngModel]="phone()"
           (ngModelChange)="phone.set($event)"
@@ -60,8 +86,10 @@
         />
       </div>
       <div class="field">
-        <label>Status</label
+        <label for="trainer-details-active">Status *</label
         ><select
+          id="trainer-details-active"
+          required
           class="select"
           [ngModel]="active()"
           (ngModelChange)="active.set($event)"
@@ -72,13 +100,14 @@
         </select>
       </div>
     </div>
-    <div class="actions" style="margin-top: 20px">
-      <a class="btn" routerLink="/trainers">Cancel</a>
+    <div class="actions">
+      <a class="btn" routerLink="/trainers">{{ isView() ? 'Back' : 'Cancel' }}</a>
+      @if (isView()) {
+        <a class="btn primary" [routerLink]="['/trainers', id, 'edit']">Edit details</a>
+      }
       @if (!isView()) {
-        <button class="btn primary" [disabled]="!name() || !specialty()" (click)="save()">
-          Save Trainer
-        </button>
+        <button class="btn primary" type="submit">Save Trainer</button>
       }
     </div>
-  </section>
+  </form>
 </div>
