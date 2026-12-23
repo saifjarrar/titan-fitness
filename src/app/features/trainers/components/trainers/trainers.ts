@@ -13,4 +13,5 @@ import { Paginator } from '../../../../shared/components/paginator/paginator';
 })
 export class Trainers {
   readonly service = inject(TrainerService);
+  readonly directory = this.service.directory();
 }
