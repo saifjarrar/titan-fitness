@@ -1,4 +1,3 @@
-import { PlanService } from '../../../plans/services/plan.service';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -26,10 +25,6 @@ export class Members {
   private readonly dialog = inject(MatDialog);
   readonly filterOpen = signal(false);
 
-  private readonly plans = inject(PlanService);
-  canFreeze(planName: string) {
-    return this.plans.records().some((plan) => plan.name === planName && plan.maxFreezeDays > 0);
-  }
   add() {
     this.dialog.open(AddMemberDialog, { width: '540px', ariaLabel: 'Add member' });
   }
