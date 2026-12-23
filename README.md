@@ -1,45 +1,16 @@
 # Titan Fitness — Angular Frontend
 
-Frontend-only Titan Fitness Staff Portal built with Angular 20 standalone components.
+The staff portal uses the Titan Fitness API and SQL Server. Sign in with a verified manager account. There is no public registration.
 
-## Data
+## Run locally
 
-There is **no backend** in this project. All starter data is stored as JSON files in `src/assets/data/`:
+1. Configure SQL Server, manager email and SMTP using the API setup guide.
+2. Start the API with its http launch profile on localhost port 5298.
+3. Run npm ci, then npm start and open http://localhost:4200.
 
-- `members.json`
-- `classes.json`
-- `trainers.json`
-- `plans.json`
-- `checkins.json`
+Angular proxies /api to the local API. Serve both applications under one HTTPS origin in production. The API reads and writes gym records. The portal loads collections after login and filters them in memory. Reload to see changes made by another manager.
 
-Feature services load the JSON data into Signals and handle filtering, paging, create, and update operations in browser memory.
-
-> Changes made while the app is running are temporary and reset when the page is refreshed. The JSON files are the initial data source.
-
-## Run
-
-```bash
-npm install
-npm start
-```
-
-Then open `http://localhost:4200`.
-
-## Main Angular concepts used
-
-- Standalone components
-- Signals: `signal`, `computed`, `effect`
-- Lazy-loaded feature routes and standalone components
-- Route parameters and query/filter state
-- `@if` / `@for`
-- Property and event binding
-- `input()` / `output()`
-- Injectable feature services + RxJS `of()` / `subscribe()` for the frontend mock data flow
-- Custom directives and pipes
-- Reusable shared components
-- Angular Material `MatDialog`
-
-No Node API, REST backend, database server, or HTTP interceptor is required.
+For first access, use **Forgot password?** with the configured initial manager email. For later accounts use **Manager access** to invite another manager. Invited staff can enter a code from the login screen. A code expires after ten minutes.
 
 ## Feature-first architecture
 
@@ -140,4 +111,4 @@ The root `app.routes.ts` mounts the features under `MainLayoutComponent` and laz
 
 The New Check-in dialog loads on demand. The member booking view is available at `/classes/book-session-member`.
 
-Feature data remains frontend-only and in-memory until a backend/persistence layer is introduced.
+The API persists gym records in SQL Server.
