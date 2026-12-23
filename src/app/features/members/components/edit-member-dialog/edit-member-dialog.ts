@@ -1,3 +1,4 @@
+import { ValidateFormDirective } from '../../../../shared/directives/validate-form.directive';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -9,7 +10,7 @@ import { ToastService } from '../../../../shared/services/toast.service';
 @Component({
   selector: 'app-edit-member-dialog',
   standalone: true,
-  imports: [FormsModule, MatDialogModule],
+  imports: [ValidateFormDirective, FormsModule, MatDialogModule],
   templateUrl: './edit-member-dialog.html',
   styleUrl: './edit-member-dialog.css',
 })
@@ -26,11 +27,21 @@ export class EditMemberDialog {
   branch = signal(this.data.member.branch);
   status = signal<Member['status']>(this.data.member.status);
 
+  readonly duplicate = signal(false);
   save() {
+    const email = this.email().trim().toLowerCase();
+    if (
+      this.members
+        .records()
+        .some((record) => record.id !== this.data.member.id && record.email.toLowerCase() === email)
+    ) {
+      this.duplicate.set(true);
+      return;
+    }
     this.members
       .update(this.data.member.id, {
-        name: this.name(),
-        email: this.email(),
+        name: this.name().trim(),
+        email,
         phone: this.phone(),
         address: this.address(),
         branch: this.branch(),
