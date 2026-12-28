@@ -5,7 +5,9 @@ import {
   ActivatedRouteSnapshot,
   BaseRouteReuseStrategy,
   RouteReuseStrategy,
+  PreloadAllModules,
   provideRouter,
+  withPreloading,
 } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { routes } from './app.routes';
@@ -25,7 +27,7 @@ class RecordRouteReuseStrategy extends BaseRouteReuseStrategy {
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes),
+    provideRouter(routes, withPreloading(PreloadAllModules)),
     provideHttpClient(withInterceptors([portalInterceptor])),
     { provide: RouteReuseStrategy, useClass: RecordRouteReuseStrategy },
     provideAnimationsAsync(),
