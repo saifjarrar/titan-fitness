@@ -399,3 +399,24 @@ aside {
   background: #272b30;
   border-radius: 8px;
 }
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 2vw, 16px);
+  padding: 5px clamp(10px, 2.6vw, 46px);
+  color: #f4f6fa;
+  background: #1c2129;
+  font-size: 13px;
+}
+.demo-bar strong {
+  color: var(--lime);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.demo-bar a {
+  margin-left: auto;
+  padding: 12px 4px;
+  text-decoration: underline;
+  white-space: nowrap;
+}
