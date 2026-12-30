@@ -1,6 +1,8 @@
 # Titan Fitness — Angular Frontend
 
-The staff portal uses the Titan Fitness API and SQL Server. Sign in with a verified manager account. There is no public registration.
+**[Open the interactive demo](https://titan-fitness-vtbu.onrender.com/?demo=1)** · No account required. Try a check-in, browse members or reserve a class. Changes stay in this browser tab and reset on refresh. Use fictional details only.
+
+The [staff portal](https://titan-fitness-vtbu.onrender.com/) requires a verified manager account. Choose **Exit demo** to return to it.
 
 ## Run locally
 
