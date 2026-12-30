@@ -160,6 +160,9 @@
         <h1>Connection unavailable</h1>
         <button class="btn" (click)="auth.load()">Retry connection</button>
       }
+      @if (mode() === 'login') {
+        <a class="btn demo-link" href="/?demo=1">Explore demo without signing in</a>
+      }
       @if (error() || auth.error()) {
         <p class="error" role="alert">{{ error() || auth.error() }}</p>
       } @else if (note()) {
