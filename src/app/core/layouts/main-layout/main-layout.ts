@@ -1,3 +1,4 @@
+import { DEMO_MODE } from '../../demo-mode';
 import { Component, HostListener, inject, signal, viewChild, ElementRef } from '@angular/core';
 import { SessionService } from '../../services/session.service';
 import { RouterLink, RouterLinkActive, RouterOutlet, Router, NavigationEnd } from '@angular/router';
@@ -15,6 +16,7 @@ import { WorkspaceService } from '../../services/workspace.service';
   styleUrl: './main-layout.css',
 })
 export class MainLayoutComponent {
+  readonly demo = inject(DEMO_MODE);
   readonly auth = inject(SessionService);
   readonly navigation = [
     { path: 'dashboard', text: 'Dashboard' },
