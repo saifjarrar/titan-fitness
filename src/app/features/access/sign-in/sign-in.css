@@ -183,3 +183,9 @@ input {
     margin-top: 18px;
   }
 }
+
+.demo-link {
+  margin-top: 12px;
+  border-color: #9bb489;
+  color: #365625;
+}
